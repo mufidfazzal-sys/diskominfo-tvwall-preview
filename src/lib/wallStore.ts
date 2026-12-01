@@ -79,6 +79,14 @@ export async function deleteBinaryFile(id: string): Promise<void> {
   });
 }
 
+function normalizeSettings(raw?: Partial<WallSettings>): WallSettings {
+  const merged: WallSettings = { ...DEFAULT_SETTINGS, ...(raw ?? {}) };
+  if (!raw?.displayMode && (raw?.autoRotateSec ?? 0) > 0) {
+    merged.displayMode = "slideshow";
+  }
+  return merged;
+}
+
 export function getInitialWallState(): WallState {
   if (typeof window !== "undefined") {
     try {
@@ -89,7 +97,7 @@ export function getInitialWallState(): WallState {
           return {
             items: parsed.items,
             activeId: parsed.activeId || parsed.items[0].id,
-            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
+            settings: normalizeSettings(parsed.settings),
             updatedAt: parsed.updatedAt ?? Date.now(),
           };
         }
@@ -125,7 +133,7 @@ export async function loadWallState(): Promise<WallState> {
       return {
         items: fromDb.items,
         activeId: fromDb.activeId || fromDb.items[0].id,
-        settings: { ...DEFAULT_SETTINGS, ...(fromDb.settings ?? {}) },
+        settings: normalizeSettings(fromDb.settings),
         updatedAt: fromDb.updatedAt ?? Date.now(),
       };
     }

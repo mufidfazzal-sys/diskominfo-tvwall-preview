@@ -10,6 +10,7 @@ interface WallFrameShellProps {
   compact?: boolean;
   fullViewport?: boolean;
   cleanDisplay?: boolean;
+  transitionKey?: string | number;
 }
 
 export function WallFrameShell({
@@ -18,6 +19,7 @@ export function WallFrameShell({
   compact = false,
   fullViewport = false,
   cleanDisplay = false,
+  transitionKey,
 }: WallFrameShellProps) {
   const ticker = settings.tickerText.trim();
 
@@ -43,6 +45,7 @@ export function WallFrameShell({
           settings={settings}
           compact={compact}
           cleanDisplay={cleanDisplay}
+          transitionKey={transitionKey}
         />
       </div>
 

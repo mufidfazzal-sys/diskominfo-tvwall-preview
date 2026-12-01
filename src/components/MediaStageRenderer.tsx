@@ -10,7 +10,8 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import type { WallItem, WallSettings } from "@/lib/types";
+import type { CSSProperties } from "react";
+import type { TransitionEffect, WallItem, WallSettings } from "@/lib/types";
 import {
   parseDocxHtml,
   parsePptxSlides,
@@ -20,11 +21,20 @@ import {
 } from "@/lib/officeParsers";
 import { getBinaryFile } from "@/lib/wallStore";
 
+const TRANSITION_CLASSES: Record<TransitionEffect, string> = {
+  none: "tv-trans-none",
+  fade: "tv-trans-fade",
+  slide: "tv-trans-slide",
+  zoom: "tv-trans-zoom",
+  reveal: "tv-trans-reveal",
+};
+
 interface MediaStageRendererProps {
   item: WallItem | null;
   settings: WallSettings;
   compact?: boolean;
   cleanDisplay?: boolean;
+  transitionKey?: string | number;
 }
 
 export function MediaStageRenderer({
@@ -32,6 +42,7 @@ export function MediaStageRenderer({
   settings,
   compact = false,
   cleanDisplay = false,
+  transitionKey,
 }: MediaStageRendererProps) {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [docxHtml, setDocxHtml] = useState<string>("");
@@ -170,12 +181,19 @@ export function MediaStageRenderer({
 
   const fitClass =
     settings.fitMode === "cover" ? "object-cover" : "object-contain";
+  const transClass =
+    TRANSITION_CLASSES[settings.transitionEffect ?? "fade"] ?? "tv-trans-fade";
+  const transStyle = {
+    "--tv-trans-ms": `${settings.transitionDurationMs || 500}ms`,
+  } as CSSProperties;
+  const stageKey = `${item.id}-${transitionKey ?? 0}`;
 
   if (item.kind === "image" && blobUrl) {
     return (
       <div
-        key={item.id}
-        className="tv-stage-enter relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--stage-bg)]"
+        key={stageKey}
+        style={transStyle}
+        className={`${transClass} relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--stage-bg)]`}
       >
         <img
           src={blobUrl}
@@ -189,8 +207,9 @@ export function MediaStageRenderer({
   if (item.kind === "video" && blobUrl) {
     return (
       <div
-        key={item.id}
-        className="tv-stage-enter relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--stage-bg)]"
+        key={stageKey}
+        style={transStyle}
+        className={`${transClass} relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--stage-bg)]`}
       >
         <video
           key={`${item.id}-${settings.videoLoop}-${settings.videoMuted}-${cleanDisplay}`}
@@ -209,8 +228,9 @@ export function MediaStageRenderer({
   if (item.kind === "pdf" && blobUrl) {
     return (
       <div
-        key={item.id}
-        className="tv-stage-enter relative flex h-full w-full flex-col bg-[var(--stage-bg)]"
+        key={stageKey}
+        style={transStyle}
+        className={`${transClass} relative flex h-full w-full flex-col bg-[var(--stage-bg)]`}
       >
         <iframe
           src={blobUrl}
@@ -235,8 +255,9 @@ export function MediaStageRenderer({
   if (item.kind === "docx") {
     return (
       <div
-        key={item.id}
-        className="tv-stage-enter flex h-full w-full flex-col overflow-hidden bg-[var(--stage-surface)]"
+        key={stageKey}
+        style={transStyle}
+        className={`${transClass} flex h-full w-full flex-col overflow-hidden bg-[var(--stage-surface)]`}
       >
         {!cleanDisplay && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--stage-rule)] bg-[var(--stage-header)] px-4 py-2 text-xs text-[var(--stage-ink)]">
@@ -285,8 +306,9 @@ export function MediaStageRenderer({
     const activeSheet = sheets[activeSheetIdx];
     return (
       <div
-        key={item.id}
-        className="tv-stage-enter flex h-full w-full flex-col overflow-hidden bg-[var(--stage-surface)]"
+        key={stageKey}
+        style={transStyle}
+        className={`${transClass} flex h-full w-full flex-col overflow-hidden bg-[var(--stage-surface)]`}
       >
         {!cleanDisplay && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--stage-rule)] bg-[var(--stage-header)] px-4 py-2">
@@ -352,8 +374,9 @@ export function MediaStageRenderer({
     const slide = slides[activeSlideIdx];
     return (
       <div
-        key={item.id}
-        className="tv-stage-enter flex h-full w-full flex-col overflow-hidden bg-[var(--stage-bg)] text-[var(--stage-ink)]"
+        key={stageKey}
+        style={transStyle}
+        className={`${transClass} flex h-full w-full flex-col overflow-hidden bg-[var(--stage-bg)] text-[var(--stage-ink)]`}
       >
         <div className="flex flex-1 flex-col justify-between overflow-y-auto p-6 sm:p-10">
           {slide ? (
@@ -448,8 +471,9 @@ export function MediaStageRenderer({
   if (item.kind === "url" && item.url) {
     return (
       <div
-        key={item.id}
-        className="tv-stage-enter relative flex h-full w-full flex-col bg-[var(--stage-bg)]"
+        key={stageKey}
+        style={transStyle}
+        className={`${transClass} relative flex h-full w-full flex-col bg-[var(--stage-bg)]`}
       >
         {!cleanDisplay && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--stage-rule)] bg-[var(--stage-header)] px-4 py-2 text-xs text-[var(--stage-ink)]">

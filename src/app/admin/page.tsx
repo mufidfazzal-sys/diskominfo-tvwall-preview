@@ -1,21 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowDown,
   ArrowLeft,
-  ArrowUp,
   Check,
-  Eye,
-  EyeOff,
   Lock,
   Monitor,
   RotateCcw,
   Save,
-  Trash2,
   Upload,
 } from "lucide-react";
+import { AdminPlaylistManager } from "@/components/admin/AdminPlaylistManager";
+import { AdminPreviewBox } from "@/components/admin/AdminPreviewBox";
 import { useOrgLogo } from "@/hooks/useOrgLogo";
 import {
   CUSTOM_LOGO_ID,
@@ -23,13 +20,12 @@ import {
   STARTER_ITEMS,
   type WallAccentPreset,
   type WallItem,
+  type WallSettings,
   type WallState,
 } from "@/lib/types";
 import {
   deleteBinaryFile,
-  formatBytes,
   getInitialWallState,
-  getKindLabel,
   loadWallState,
   persistAndBroadcastState,
   saveBinaryFile,
@@ -43,12 +39,18 @@ export default function AdminContentPage() {
   const [pinError, setPinError] = useState<string | null>(null);
   const [newPin, setNewPin] = useState<string>("");
   const [logoRevision, setLogoRevision] = useState<number>(0);
+  const [previewId, setPreviewId] = useState<string>("");
+  const [transitionKey, setTransitionKey] = useState<number>(0);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const stateRef = useRef<WallState>(state);
+  stateRef.current = state;
 
   useEffect(() => {
     void loadWallState().then((s) => {
+      stateRef.current = s;
       setState(s);
+      setPreviewId(s.activeId || s.items[0]?.id || "");
       setNewPin(s.settings.adminPin || "");
       setUnlocked(!s.settings.adminPin);
       setLoaded(true);
@@ -57,7 +59,17 @@ export default function AdminContentPage() {
 
   const logoSrc = useOrgLogo(state.settings.hasCustomLogo, logoRevision);
 
+  const previewItem = useMemo(
+    () =>
+      state.items.find((it) => it.id === previewId) ??
+      state.items.find((it) => it.id === state.activeId) ??
+      state.items[0] ??
+      null,
+    [state.items, previewId, state.activeId]
+  );
+
   const commitAndNotify = async (next: WallState, msg: string) => {
+    stateRef.current = next;
     setState(next);
     await persistAndBroadcastState(next);
     setSaveMessage(msg);
@@ -78,7 +90,9 @@ export default function AdminContentPage() {
     e.preventDefault();
     const trimmedPin = newPin.trim();
     if (trimmedPin && (trimmedPin.length < 4 || trimmedPin.length > 12)) {
-      setSaveMessage("PIN Admin minimal 4 karakter atau kosongkan untuk tanpa PIN.");
+      setSaveMessage(
+        "PIN Admin minimal 4 karakter atau kosongkan untuk tanpa PIN."
+      );
       return;
     }
     const next: WallState = {
@@ -90,7 +104,7 @@ export default function AdminContentPage() {
     };
     await commitAndNotify(
       next,
-      "Perubahan konten, header Diskominfo, dan pengaturan tersimpan & langsung tayang."
+      "Perubahan konten, mode tayang, transisi, & pengaturan tersimpan & langsung tayang."
     );
   };
 
@@ -103,27 +117,59 @@ export default function AdminContentPage() {
     }
     await saveBinaryFile(CUSTOM_LOGO_ID, file);
     setLogoRevision((r) => r + 1);
-    const next: WallState = {
-      ...state,
-      settings: { ...state.settings, hasCustomLogo: true },
-    };
-    await commitAndNotify(next, "Logo header kustom berhasil diperbarui.");
+    await commitAndNotify(
+      {
+        ...state,
+        settings: { ...state.settings, hasCustomLogo: true },
+      },
+      "Logo header kustom berhasil diperbarui."
+    );
   };
 
   const handleResetLogo = async () => {
     await deleteBinaryFile(CUSTOM_LOGO_ID);
     setLogoRevision((r) => r + 1);
-    const next: WallState = {
-      ...state,
-      settings: { ...state.settings, hasCustomLogo: false },
-    };
-    await commitAndNotify(next, "Logo dikembalikan ke Lambang Pemkot Surabaya bawaan.");
+    await commitAndNotify(
+      {
+        ...state,
+        settings: { ...state.settings, hasCustomLogo: false },
+      },
+      "Logo dikembalikan ke Lambang Pemkot Surabaya bawaan."
+    );
   };
 
-  const handleRenameItem = (id: string, name: string) => {
+  const handleSelectPreview = (id: string) => {
+    setPreviewId(id);
+    setTransitionKey((k) => k + 1);
+  };
+
+  const handlePushToWall = async (id: string) => {
+    setPreviewId(id);
+    setTransitionKey((k) => k + 1);
+    await commitAndNotify(
+      { ...state, activeId: id },
+      "Konten aktif diperbarui & langsung tayang di layar TV Wall."
+    );
+  };
+
+  const handleAddItems = async (added: WallItem[]) => {
+    const next: WallState = {
+      ...state,
+      items: [...added, ...state.items],
+      activeId: added[0].id,
+    };
+    setPreviewId(added[0].id);
+    setTransitionKey((k) => k + 1);
+    await commitAndNotify(
+      next,
+      `${added.length} konten baru ditambahkan & siap dipratinjau.`
+    );
+  };
+
+  const handleUpdateItem = (id: string, patch: Partial<WallItem>) => {
     setState((prev) => ({
       ...prev,
-      items: prev.items.map((it) => (it.id === id ? { ...it, name } : it)),
+      items: prev.items.map((it) => (it.id === id ? { ...it, ...patch } : it)),
     }));
   };
 
@@ -159,9 +205,25 @@ export default function AdminContentPage() {
     const nextItems = state.items.filter((it) => it.id !== item.id);
     const nextActive =
       state.activeId === item.id ? (nextItems[0]?.id ?? "") : state.activeId;
+    if (previewId === item.id) {
+      setPreviewId(nextActive);
+    }
     await commitAndNotify(
       { ...state, items: nextItems, activeId: nextActive },
       `Konten "${item.name}" dihapus dari daftar.`
+    );
+  };
+
+  const handleChangeDisplaySettings = async (patch: Partial<WallSettings>) => {
+    const latest = stateRef.current;
+    const next: WallState = {
+      ...latest,
+      settings: { ...latest.settings, ...patch },
+    };
+    setTransitionKey((k) => k + 1);
+    await commitAndNotify(
+      next,
+      "Pengaturan mode tayang & efek transisi langsung diperbarui."
     );
   };
 
@@ -169,6 +231,7 @@ export default function AdminContentPage() {
     await deleteBinaryFile(CUSTOM_LOGO_ID);
     setLogoRevision((r) => r + 1);
     setNewPin("");
+    setPreviewId(STARTER_ITEMS[0].id);
     await commitAndNotify(
       {
         items: STARTER_ITEMS,
@@ -248,7 +311,7 @@ export default function AdminContentPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--color-paper)] text-[var(--color-ink)]">
       <header className="border-b border-[var(--color-rule)] bg-[var(--color-paper)]">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-8">
           <div className="flex min-w-0 items-center gap-3.5">
             <img
               src={logoSrc}
@@ -284,14 +347,14 @@ export default function AdminContentPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
-              Pengaturan Isi Web, Identitas Header, & Playlist
+              Editor Konten, Pratinjau Berkas, & Mode Slide Show
             </h1>
             <p className="mt-1 text-sm text-[var(--color-ink-2)]">
-              Ubah logo, judul instansi, teks halaman utama, serta urutan dan visibilitas konten TV Wall dari perangkat ini.
+              Edit identitas header, pratinjau berkas langsung di layar 16:9, serta atur mode Still, Slide Show, dan efek transisi TV Wall.
             </p>
           </div>
           {saveMessage && (
@@ -306,11 +369,11 @@ export default function AdminContentPage() {
           onSubmit={(e) => void handleSaveIdentityAndCopy(e)}
           className="grid grid-cols-1 gap-6 lg:grid-cols-12"
         >
-          {/* Left Column: Identitas, Logo, Teks Web */}
-          <div className="flex flex-col gap-6 lg:col-span-6">
+          {/* Left Column: Identitas, Logo, Tampilan Bingkai, Teks Web */}
+          <div className="flex flex-col gap-6 lg:col-span-5">
             <section className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5">
               <h2 className="text-base font-bold text-[var(--color-ink)]">
-                Identitas Header & Logo Resmi
+                Identitas Header & Bingkai TV Wall
               </h2>
 
               <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] p-3.5">
@@ -399,26 +462,7 @@ export default function AdminContentPage() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                      Label Teks Berjalan
-                    </label>
-                    <input
-                      type="text"
-                      value={state.settings.tickerLabel}
-                      onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            tickerLabel: e.target.value,
-                          },
-                        }))
-                      }
-                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                      Warna Header Bingkai TV Wall
+                      Warna Header Bingkai TV
                     </label>
                     <select
                       value={state.settings.wallAccentPreset}
@@ -438,13 +482,114 @@ export default function AdminContentPage() {
                       <option value="emerald">Hijau Balai Kota</option>
                     </select>
                   </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
+                      Rasio Tampil Media
+                    </label>
+                    <select
+                      value={state.settings.fitMode}
+                      onChange={(e) =>
+                        setState((p) => ({
+                          ...p,
+                          settings: {
+                            ...p.settings,
+                            fitMode: e.target.value as "contain" | "cover",
+                          },
+                        }))
+                      }
+                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm font-medium text-[var(--color-ink)]"
+                    >
+                      <option value="contain">Pas Utuh (Tanpa Terpotong)</option>
+                      <option value="cover">Isi Penuh (Full Layar)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-xs font-semibold text-[var(--color-ink)]">
+                    <span>Tampilkan Header</span>
+                    <input
+                      type="checkbox"
+                      checked={state.settings.showHeader}
+                      onChange={(e) =>
+                        setState((p) => ({
+                          ...p,
+                          settings: {
+                            ...p.settings,
+                            showHeader: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="h-4 w-4 accent-[var(--color-accent)]"
+                    />
+                  </label>
+                  <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-xs font-semibold text-[var(--color-ink)]">
+                    <span>Tampilkan Jam WIB</span>
+                    <input
+                      type="checkbox"
+                      checked={state.settings.showClock}
+                      onChange={(e) =>
+                        setState((p) => ({
+                          ...p,
+                          settings: {
+                            ...p.settings,
+                            showClock: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="h-4 w-4 accent-[var(--color-accent)]"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
+                      Label Teks Berjalan
+                    </label>
+                    <input
+                      type="text"
+                      value={state.settings.tickerLabel}
+                      onChange={(e) =>
+                        setState((p) => ({
+                          ...p,
+                          settings: {
+                            ...p.settings,
+                            tickerLabel: e.target.value,
+                          },
+                        }))
+                      }
+                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
+                      Teks Berjalan (Opsional)
+                    </label>
+                    <input
+                      type="text"
+                      value={state.settings.tickerText}
+                      onChange={(e) =>
+                        setState((p) => ({
+                          ...p,
+                          settings: {
+                            ...p.settings,
+                            tickerText: e.target.value,
+                          },
+                        }))
+                      }
+                      placeholder="Kosongkan untuk sembunyikan"
+                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
+                    />
+                  </div>
                 </div>
               </div>
             </section>
 
             <section className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5">
               <h2 className="text-base font-bold text-[var(--color-ink)]">
-                Teks Halaman Ruang Kendali & Keamanan Lokal
+                Teks Ruang Kendali & Keamanan Lokal
               </h2>
               <div className="mt-4 space-y-3">
                 <div>
@@ -506,7 +651,7 @@ export default function AdminContentPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                    PIN Kunci Halaman Admin (Opsional, 4-12 karakter; kosongkan agar langsung terbuka)
+                    PIN Kunci Halaman Admin (4-12 karakter; kosongkan agar tanpa PIN)
                   </label>
                   <input
                     type="text"
@@ -538,140 +683,46 @@ export default function AdminContentPage() {
             </section>
           </div>
 
-          {/* Right Column: Manajemen Konten & Rotasi Playlist */}
-          <div className="flex flex-col gap-6 lg:col-span-6">
-            <section className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-[var(--color-ink)]">
-                    Daftar Konten & Urutan Tayang ({state.items.length})
-                  </h2>
-                  <p className="text-xs text-[var(--color-muted)]">
-                    Ubah judul, atur urutan tampil, atau sembunyikan konten dari TV Wall.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <label
-                    htmlFor="auto-rotate-select"
-                    className="text-xs font-semibold text-[var(--color-ink-2)]"
-                  >
-                    Rotasi TV
-                  </label>
-                  <select
-                    id="auto-rotate-select"
-                    value={state.settings.autoRotateSec}
-                    onChange={(e) =>
-                      setState((p) => ({
-                        ...p,
-                        settings: {
-                          ...p.settings,
-                          autoRotateSec: Number(e.target.value),
-                        },
-                      }))
-                    }
-                    className="min-h-[40px] rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 text-xs font-semibold text-[var(--color-ink)]"
-                  >
-                    <option value={0}>Manual</option>
-                    <option value={10}>10 Detik</option>
-                    <option value={15}>15 Detik</option>
-                    <option value={30}>30 Detik</option>
-                    <option value={60}>60 Detik</option>
-                  </select>
-                </div>
-              </div>
+          {/* Right Column: Live 16:9 Preview + Mode Slide Show / Still / Transisi + Editor Playlist */}
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <AdminPreviewBox
+              items={state.items}
+              previewItem={previewItem}
+              liveActiveId={state.activeId}
+              settings={state.settings}
+              transitionKey={transitionKey}
+              onSelectPreview={handleSelectPreview}
+              onPushToWall={(id) => void handlePushToWall(id)}
+              onReplayTransition={() => setTransitionKey((k) => k + 1)}
+            />
 
-              <ul className="mt-4 flex flex-col gap-2.5">
-                {state.items.map((item, idx) => {
-                  const isEnabled = item.enabled !== false;
-                  return (
-                    <li
-                      key={item.id}
-                      className={`rounded-lg border p-3 ${
-                        isEnabled
-                          ? "border-[var(--color-rule)] bg-[var(--color-paper)]"
-                          : "border-dashed border-[var(--color-rule)] bg-[var(--color-paper-3)] opacity-75"
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono-num w-6 text-xs font-bold text-[var(--color-muted)]">
-                          {idx + 1}.
-                        </span>
-                        <input
-                          type="text"
-                          value={item.name}
-                          onChange={(e) =>
-                            handleRenameItem(item.id, e.target.value)
-                          }
-                          className="min-h-[40px] min-w-0 flex-1 rounded border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-2.5 text-sm font-semibold text-[var(--color-ink)]"
-                        />
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() => void handleMoveItem(idx, -1)}
-                            aria-label="Naikkan urutan"
-                            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded border border-[var(--color-rule)] text-[var(--color-ink)] disabled:opacity-35"
-                          >
-                            <ArrowUp className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === state.items.length - 1}
-                            onClick={() => void handleMoveItem(idx, 1)}
-                            aria-label="Turunkan urutan"
-                            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded border border-[var(--color-rule)] text-[var(--color-ink)] disabled:opacity-35"
-                          >
-                            <ArrowDown className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleToggleItem(item)}
-                            aria-label={
-                              isEnabled ? "Sembunyikan konten" : "Tampilkan konten"
-                            }
-                            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded border border-[var(--color-rule)] text-[var(--color-ink)]"
-                          >
-                            {isEnabled ? (
-                              <Eye className="h-4 w-4 text-[var(--color-accent)]" />
-                            ) : (
-                              <EyeOff className="h-4 w-4 text-[var(--color-muted)]" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteItem(item)}
-                            aria-label={`Hapus ${item.name}`}
-                            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded border border-[var(--color-rule)] text-[var(--color-danger)]"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="font-mono-num mt-1.5 pl-8 text-xs text-[var(--color-muted)]">
-                        {getKindLabel(item.kind)} ({formatBytes(item.sizeBytes)})
-                        {!isEnabled ? " — Disembunyikan dari TV Wall" : ""}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <div className="mt-4 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] p-3 text-xs text-[var(--color-ink-2)]">
-                Untuk menambah file Video, Gambar, Office baru, atau Link URL baru, gunakan panel unggah di{" "}
-                <Link href="/panel" className="font-semibold text-[var(--color-accent)] underline">
-                  Ruang Kendali
-                </Link>
-                , lalu klik <strong>Simpan Perubahan</strong> di kiri setelah mengganti judul atau pengaturan rotasi.
-              </div>
-            </section>
+            <AdminPlaylistManager
+              items={state.items}
+              previewId={previewItem?.id ?? ""}
+              liveActiveId={state.activeId}
+              settings={state.settings}
+              onSelectPreview={handleSelectPreview}
+              onPushToWall={(id) => void handlePushToWall(id)}
+              onAddItems={(added) => void handleAddItems(added)}
+              onUpdateItem={handleUpdateItem}
+              onMoveItem={(idx, dir) => void handleMoveItem(idx, dir)}
+              onToggleItem={(item) => void handleToggleItem(item)}
+              onDeleteItem={(item) => void handleDeleteItem(item)}
+              onChangeDisplaySettings={(patch) =>
+                void handleChangeDisplaySettings(patch)
+              }
+            />
           </div>
         </form>
       </main>
 
       <footer className="border-t border-[var(--color-rule)] py-5">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-8">
+        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-8">
           <span>{state.settings.footerText}</span>
-          <Link href="/panel" className="font-semibold text-[var(--color-ink-2)] hover:underline">
+          <Link
+            href="/panel"
+            className="font-semibold text-[var(--color-ink-2)] hover:underline"
+          >
             Kembali ke Ruang Kendali
           </Link>
         </div>

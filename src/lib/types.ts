@@ -9,6 +9,10 @@ export type MediaKind =
 
 export type WallAccentPreset = "midnight" | "pemkot-blue" | "emerald";
 
+export type DisplayMode = "still" | "slideshow";
+
+export type TransitionEffect = "none" | "fade" | "slide" | "zoom" | "reveal";
+
 export interface WallItem {
   id: string;
   name: string;
@@ -18,6 +22,7 @@ export interface WallItem {
   url?: string;
   builtinPath?: string;
   enabled?: boolean;
+  durationSec?: number;
   createdAt: number;
 }
 
@@ -31,7 +36,10 @@ export interface WallSettings {
   videoMuted: boolean;
   officeZoom: number;
   pptxAutoAdvanceSec: number;
+  displayMode: DisplayMode;
   autoRotateSec: number;
+  transitionEffect: TransitionEffect;
+  transitionDurationMs: number;
   orgTitle: string;
   orgSubtitle: string;
   panelHeading: string;
@@ -61,7 +69,10 @@ export const DEFAULT_SETTINGS: WallSettings = {
   videoMuted: false,
   officeZoom: 100,
   pptxAutoAdvanceSec: 0,
-  autoRotateSec: 0,
+  displayMode: "still",
+  autoRotateSec: 15,
+  transitionEffect: "fade",
+  transitionDurationMs: 500,
   orgTitle: "Dinas Komunikasi dan Informatika Kota Surabaya",
   orgSubtitle: "Pemerintah Kota Surabaya",
   panelHeading: "Ruang Kendali TV Wall & Pratinjau Berkas",

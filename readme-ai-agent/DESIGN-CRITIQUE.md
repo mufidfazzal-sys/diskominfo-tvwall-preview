@@ -21,3 +21,7 @@
 - **Build Statis (`next build`):** Next.js `15.5.29`, static export bersih untuk `/`, `/panel`, `/admin`, dan `/wall`.
 - **Verifikasi DOM & Motion (`/`):** `buttonsAndLinks: 0`, `overflow: false`, `imgsOk: true`, `logoAnim: "tvLogoEnter, tvLogoFloat"`, `auraAnim: "tvLogoAura"`, `sheenAnim: "tvLogoSheen"`.
 - **Inspeksi Visual (`qa-home-v2.webp`, `qa-panel.webp`, `qa-admin-v2.webp`):** Rute `/` tampil 100% layar penuh bersih tanpa toolbar/kapsul kontrol dengan halo + motion logo aktif, sedangkan `/panel/` dan `/admin/` terhubung rapi.
+
+## 5. Vision QA Upgrade `/admin`: Live Preview, Slide Show / Still, & 5 Efek Transisi (`v4`)
+- **Build Statis (`next build`):** Next.js `15.5.29`, static export bersih (`/` `717 B`, `/admin` `7.83 kB`, `/panel` `4.84 kB`, `/wall` `717 B`).
+- **Uji Interaktif & Visual (`qa-admin-v3-top.webp`, `qa-admin-v3-playlist.webp`, `qa-admin-v4.webp`):** Mode `Slide Show (15 dtk)` + `Zoom Sinematik` (`transAnim: "tvTransZoom"`) aktif bersamaan, tombol `Pratinjau` mengganti stage 16:9 instan, `overflow: false`, `imgsOk: true`.

@@ -6,4 +6,5 @@
 - [x] Bangun Ruang Kendali (`/panel`) & Layar TV Wall Landscape (`/`, `/wall`) + BroadcastChannel sync
 - [x] Bangun halaman Admin Konten (`/admin`) untuk ubah logo, nama instansi, teks UI, urutan playlist, rotasi otomatis, & PIN lokal
 - [x] Jadikan `/` full-screen bersih tanpa toolbar (`cleanDisplay`) + tambah motion 60fps pada logo header (`tv-logo-*`)
-- [x] Verifikasi `next build`, Vision QA (`/`, `/panel/`, `/admin/`), & Git restore point `restore-verified-v3`
+- [x] Upgrade `/admin`: pratinjau 16:9 langsung, upload berkas/URL, edit judul/URL/durasi per item, mode `Still` vs `Slide Show`, & 5 efek transisi (`Fade`, `Slide`, `Zoom`, `Reveal`, `Instan`)
+- [x] Verifikasi `next build`, Vision QA interaktif (`/admin/` & `/`), & Git restore point `restore-verified-v4`
