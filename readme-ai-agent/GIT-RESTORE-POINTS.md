@@ -6,3 +6,4 @@
 | `restore-verified-v1` | `9d7ec3b` | 2026-12-01 | Build statis Next.js 15 (`/` & `/wall`) lolos `next build` & Vision QA 8 viewport (`360x800`–`1920x1080`) | `git reset --hard 9d7ec3b` |
 | `restore-verified-v2` | `2201325` | 2026-12-01 | Tambah halaman Admin Konten (`/admin`), edit logo/teks/tema/playlist/PIN, lolos `next build` & Vision QA | `git reset --hard 2201325` |
 | `restore-verified-v3` | `d416ff8` | 2026-12-01 | Jadikan `/` TV Wall full-screen bersih tanpa toolbar (`cleanDisplay`), pindah Ruang Kendali ke `/panel`, & tambah motion logo 60fps | `git reset --hard d416ff8` |
+| `restore-verified-v4` | `c59511d` | 2026-12-01 | Upgrade `/admin` dengan pratinjau 16:9 langsung, upload/edit URL & durasi, mode `Still` vs `Slide Show`, & 5 efek transisi | `git reset --hard c59511d` |
