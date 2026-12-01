@@ -10,3 +10,4 @@
 | `restore-verified-v5` | `d37b558` | 2026-12-01 | Hilangkan pill nama file dari header TV Wall & bersihkan teks loading | `git reset --hard d37b558` |
 | `restore-verified-v6` | `ac4f383` | 2026-12-01 | Konverter otomatis embed YouTube, Vimeo, Google Drive/Docs/Slides, & tautan media langsung | `git reset --hard ac4f383` |
 | `restore-verified-v7` | `6e7f8b0` | 2026-12-01 | Tambah pengaturan ukuran header (`compact`/`normal`/`large`) + proteksi password default `"maszen"` di `/admin` | `git reset --hard 6e7f8b0` |
+| `restore-verified-v8` | `1350ed9` | 2026-12-01 | Hapus `/panel` dan gabungkan seluruh kendali (`HDMI`, `Fullscreen`, drag-drop, Panduan 2 Layar) ke `/admin` | `git reset --hard 1350ed9` |
