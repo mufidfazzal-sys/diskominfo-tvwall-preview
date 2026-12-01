@@ -13,3 +13,4 @@
 | `restore-verified-v8` | `1350ed9` | 2026-12-01 | Hapus `/panel` dan gabungkan seluruh kendali (`HDMI`, `Fullscreen`, drag-drop, Panduan 2 Layar) ke `/admin` | `git reset --hard 1350ed9` |
 | `restore-verified-v9` | `cde1aa2` | 2026-12-01 | Tambah parameter teks berjalan: aktifkan bar, kecepatan, durasi tayang, arah, ukuran, label kiri, & 4 tema warna | `git reset --hard cde1aa2` |
 | `restore-verified-v10` | `a0018ca` | 2026-12-01 | Tambah 5 template tampilan TV Wall & upload custom frame overlay PNG/WebP/SVG/MOV/WebM (`Fill`/`Contain`/`Cover`, `Blend Screen`, & `Opasitas`) | `git reset --hard a0018ca` |
+| `restore-verified-v11` | `53eeb8c` | 2026-12-01 | Tambah `by zainabie` pada `footerText` bawaan | `git reset --hard 53eeb8c` |
