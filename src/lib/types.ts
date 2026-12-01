@@ -9,6 +9,8 @@ export type MediaKind =
 
 export type WallAccentPreset = "midnight" | "pemkot-blue" | "emerald";
 
+export type HeaderSizePreset = "compact" | "normal" | "large";
+
 export type DisplayMode = "still" | "slideshow";
 
 export type TransitionEffect = "none" | "fade" | "slide" | "zoom" | "reveal";
@@ -47,6 +49,7 @@ export interface WallSettings {
   footerText: string;
   hasCustomLogo: boolean;
   wallAccentPreset: WallAccentPreset;
+  headerSize: HeaderSizePreset;
   adminPin: string;
 }
 
@@ -82,7 +85,8 @@ export const DEFAULT_SETTINGS: WallSettings = {
     "Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media",
   hasCustomLogo: false,
   wallAccentPreset: "midnight",
-  adminPin: "",
+  headerSize: "normal",
+  adminPin: "maszen",
 };
 
 export const STARTER_ITEMS: WallItem[] = [

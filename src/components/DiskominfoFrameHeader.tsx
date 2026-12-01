@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useOrgLogo } from "@/hooks/useOrgLogo";
-import type { WallSettings } from "@/lib/types";
+import type { HeaderSizePreset, WallSettings } from "@/lib/types";
 
 interface DiskominfoFrameHeaderProps {
   settings: WallSettings;
@@ -13,6 +13,76 @@ const PRESET_HEADER_CLASSES: Record<WallSettings["wallAccentPreset"], string> = 
   midnight: "bg-[var(--stage-header)] border-[var(--stage-rule)]",
   "pemkot-blue": "bg-[#0B2246] border-[#1E3F73]",
   emerald: "bg-[#0B241A] border-[#1A4D38]",
+};
+
+interface HeaderSizeTokens {
+  pad: string;
+  logo: string;
+  stagePad: string;
+  title: string;
+  subtitle: string;
+  clock: string;
+  date: string;
+}
+
+const FULL_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
+  compact: {
+    pad: "px-5 py-1.5",
+    logo: "h-7 w-7",
+    stagePad: "p-0.5",
+    title: "text-xs sm:text-sm",
+    subtitle: "text-[11px]",
+    clock: "text-xs",
+    date: "text-[10px]",
+  },
+  normal: {
+    pad: "px-6 py-3",
+    logo: "h-10 w-10",
+    stagePad: "p-1",
+    title: "text-sm sm:text-base",
+    subtitle: "text-xs",
+    clock: "text-sm",
+    date: "text-[11px]",
+  },
+  large: {
+    pad: "px-8 py-4",
+    logo: "h-14 w-14",
+    stagePad: "p-1.5",
+    title: "text-lg sm:text-xl",
+    subtitle: "text-sm",
+    clock: "text-base sm:text-lg",
+    date: "text-xs",
+  },
+};
+
+const COMPACT_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
+  compact: {
+    pad: "px-3 py-1",
+    logo: "h-6 w-6",
+    stagePad: "p-0.5",
+    title: "text-[11px]",
+    subtitle: "text-[10px]",
+    clock: "text-[11px]",
+    date: "text-[10px]",
+  },
+  normal: {
+    pad: "px-4 py-2",
+    logo: "h-8 w-8",
+    stagePad: "p-0.5",
+    title: "text-xs sm:text-sm",
+    subtitle: "text-[11px]",
+    clock: "text-xs",
+    date: "text-[11px]",
+  },
+  large: {
+    pad: "px-4 py-3",
+    logo: "h-11 w-11",
+    stagePad: "p-1",
+    title: "text-sm sm:text-base",
+    subtitle: "text-xs",
+    clock: "text-sm",
+    date: "text-[11px]",
+  },
 };
 
 export function DiskominfoFrameHeader({
@@ -50,35 +120,31 @@ export function DiskominfoFrameHeader({
   const headerPresetCls =
     PRESET_HEADER_CLASSES[settings.wallAccentPreset] ??
     PRESET_HEADER_CLASSES.midnight;
+  const sizeKey: HeaderSizePreset = settings.headerSize ?? "normal";
+  const sz = (compact ? COMPACT_SIZE_MAP : FULL_SIZE_MAP)[sizeKey] ?? FULL_SIZE_MAP.normal;
 
   return (
     <header
-      className={`flex items-center justify-between gap-3 border-b text-[var(--stage-ink)] ${headerPresetCls} ${
-        compact ? "px-4 py-2" : "px-6 py-3"
-      }`}
+      className={`flex items-center justify-between gap-3 border-b text-[var(--stage-ink)] ${headerPresetCls} ${sz.pad}`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className={`tv-logo-stage shrink-0 ${compact ? "p-0.5" : "p-1"}`}>
+        <div className={`tv-logo-stage shrink-0 ${sz.stagePad}`}>
           <span className="tv-logo-aura" aria-hidden="true" />
           <img
             src={logoSrc}
             alt={`Lambang ${settings.orgSubtitle}`}
-            className={`tv-logo-emblem ${compact ? "h-8 w-8" : "h-10 w-10"} object-contain`}
+            className={`tv-logo-emblem ${sz.logo} object-contain`}
           />
           <span className="tv-logo-sheen" aria-hidden="true" />
         </div>
         <div className="flex min-w-0 flex-col">
           <span
-            className={`truncate font-bold leading-tight text-[var(--stage-ink)] ${
-              compact ? "text-xs sm:text-sm" : "text-sm sm:text-base"
-            }`}
+            className={`truncate font-bold leading-tight text-[var(--stage-ink)] ${sz.title}`}
           >
             {settings.orgTitle}
           </span>
           <span
-            className={`truncate font-semibold text-[var(--stage-gold)] ${
-              compact ? "text-[11px]" : "text-xs"
-            }`}
+            className={`truncate font-semibold text-[var(--stage-gold)] ${sz.subtitle}`}
           >
             {settings.orgSubtitle}
           </span>
@@ -88,13 +154,11 @@ export function DiskominfoFrameHeader({
       {settings.showClock && (
         <div className="flex shrink-0 flex-col items-end text-right">
           <span
-            className={`font-mono-num font-semibold leading-tight text-[var(--stage-ink)] ${
-              compact ? "text-xs" : "text-sm"
-            }`}
+            className={`font-mono-num font-semibold leading-tight text-[var(--stage-ink)] ${sz.clock}`}
           >
             {clockLabel}
           </span>
-          <span className="text-[11px] leading-tight text-[var(--stage-muted)]">
+          <span className={`${sz.date} leading-tight text-[var(--stage-muted)]`}>
             {dateLabel}
           </span>
         </div>

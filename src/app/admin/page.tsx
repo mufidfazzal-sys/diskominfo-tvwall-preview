@@ -18,6 +18,7 @@ import {
   CUSTOM_LOGO_ID,
   DEFAULT_SETTINGS,
   STARTER_ITEMS,
+  type HeaderSizePreset,
   type WallAccentPreset,
   type WallItem,
   type WallSettings,
@@ -34,10 +35,10 @@ import {
 export default function AdminContentPage() {
   const [state, setState] = useState<WallState>(() => getInitialWallState());
   const [loaded, setLoaded] = useState<boolean>(false);
-  const [unlocked, setUnlocked] = useState<boolean>(true);
+  const [unlocked, setUnlocked] = useState<boolean>(false);
   const [pinInput, setPinInput] = useState<string>("");
   const [pinError, setPinError] = useState<string | null>(null);
-  const [newPin, setNewPin] = useState<string>("");
+  const [newPin, setNewPin] = useState<string>(DEFAULT_SETTINGS.adminPin);
   const [logoRevision, setLogoRevision] = useState<number>(0);
   const [previewId, setPreviewId] = useState<string>("");
   const [transitionKey, setTransitionKey] = useState<number>(0);
@@ -51,8 +52,8 @@ export default function AdminContentPage() {
       stateRef.current = s;
       setState(s);
       setPreviewId(s.activeId || s.items[0]?.id || "");
-      setNewPin(s.settings.adminPin || "");
-      setUnlocked(!s.settings.adminPin);
+      setNewPin(s.settings.adminPin || DEFAULT_SETTINGS.adminPin);
+      setUnlocked(false);
       setLoaded(true);
     });
   }, []);
@@ -75,36 +76,47 @@ export default function AdminContentPage() {
     setSaveMessage(msg);
   };
 
+  const updateSettingsLocal = (patch: Partial<WallSettings>) => {
+    const next: WallState = {
+      ...stateRef.current,
+      settings: { ...stateRef.current.settings, ...patch },
+    };
+    stateRef.current = next;
+    setState(next);
+  };
+
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === state.settings.adminPin) {
+    const expected = state.settings.adminPin || DEFAULT_SETTINGS.adminPin;
+    if (pinInput.trim() === expected) {
       setUnlocked(true);
       setPinError(null);
       setPinInput("");
     } else {
-      setPinError("PIN Admin tidak sesuai.");
+      setPinError("Password Admin tidak sesuai.");
     }
   };
 
   const handleSaveIdentityAndCopy = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedPin = newPin.trim();
-    if (trimmedPin && (trimmedPin.length < 4 || trimmedPin.length > 12)) {
+    if (trimmedPin.length < 4 || trimmedPin.length > 24) {
       setSaveMessage(
-        "PIN Admin minimal 4 karakter atau kosongkan untuk tanpa PIN."
+        "Password Admin wajib diisi minimal 4 karakter (maksimal 24 karakter)."
       );
       return;
     }
+    const latest = stateRef.current;
     const next: WallState = {
-      ...state,
+      ...latest,
       settings: {
-        ...state.settings,
+        ...latest.settings,
         adminPin: trimmedPin,
       },
     };
     await commitAndNotify(
       next,
-      "Perubahan konten, mode tayang, transisi, & pengaturan tersimpan & langsung tayang."
+      "Perubahan konten, ukuran header, mode tayang, & password tersimpan."
     );
   };
 
@@ -230,7 +242,7 @@ export default function AdminContentPage() {
   const handleResetAll = async () => {
     await deleteBinaryFile(CUSTOM_LOGO_ID);
     setLogoRevision((r) => r + 1);
-    setNewPin("");
+    setNewPin(DEFAULT_SETTINGS.adminPin);
     setPreviewId(STARTER_ITEMS[0].id);
     await commitAndNotify(
       {
@@ -243,7 +255,15 @@ export default function AdminContentPage() {
     );
   };
 
-  if (loaded && !unlocked) {
+  if (!loaded) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[var(--color-paper)] p-6 text-sm text-[var(--color-muted)]">
+        Memeriksa akses admin...
+      </div>
+    );
+  }
+
+  if (!unlocked) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[var(--color-paper)] p-6 text-[var(--color-ink)]">
         <form
@@ -261,7 +281,7 @@ export default function AdminContentPage() {
                 Admin Pengelola Konten
               </p>
               <h1 className="text-lg font-bold text-[var(--color-ink)]">
-                Masukkan PIN Admin
+                Masukkan Password Admin
               </h1>
             </div>
           </div>
@@ -274,7 +294,7 @@ export default function AdminContentPage() {
                 setPinInput(e.target.value);
                 if (pinError) setPinError(null);
               }}
-              placeholder="Masukkan PIN Admin"
+              placeholder="Masukkan password admin"
               className="min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-base text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
               autoFocus
             />
@@ -300,7 +320,7 @@ export default function AdminContentPage() {
               className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-accent-ink)] transition-transform active:scale-[0.97]"
             >
               <Lock className="h-4 w-4" />
-              Buka Admin
+              Masuk Admin
             </button>
           </div>
         </form>
@@ -329,6 +349,14 @@ export default function AdminContentPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setUnlocked(false)}
+              className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-paper-3)]"
+            >
+              <Lock className="h-4 w-4" />
+              Kunci
+            </button>
             <Link
               href="/panel"
               className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-paper-3)]"
@@ -430,10 +458,7 @@ export default function AdminContentPage() {
                     type="text"
                     value={state.settings.orgTitle}
                     onChange={(e) =>
-                      setState((p) => ({
-                        ...p,
-                        settings: { ...p.settings, orgTitle: e.target.value },
-                      }))
+                      updateSettingsLocal({ orgTitle: e.target.value })
                     }
                     className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
                   />
@@ -447,13 +472,7 @@ export default function AdminContentPage() {
                     type="text"
                     value={state.settings.orgSubtitle}
                     onChange={(e) =>
-                      setState((p) => ({
-                        ...p,
-                        settings: {
-                          ...p.settings,
-                          orgSubtitle: e.target.value,
-                        },
-                      }))
+                      updateSettingsLocal({ orgSubtitle: e.target.value })
                     }
                     className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
                   />
@@ -467,13 +486,9 @@ export default function AdminContentPage() {
                     <select
                       value={state.settings.wallAccentPreset}
                       onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            wallAccentPreset: e.target.value as WallAccentPreset,
-                          },
-                        }))
+                        updateSettingsLocal({
+                          wallAccentPreset: e.target.value as WallAccentPreset,
+                        })
                       }
                       className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm font-medium text-[var(--color-ink)]"
                     >
@@ -484,26 +499,45 @@ export default function AdminContentPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                      Rasio Tampil Media
+                    <label
+                      htmlFor="header-size-select"
+                      className="block text-xs font-semibold text-[var(--color-ink-2)]"
+                    >
+                      Ukuran Header TV Wall
                     </label>
                     <select
-                      value={state.settings.fitMode}
+                      id="header-size-select"
+                      value={state.settings.headerSize ?? "normal"}
                       onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            fitMode: e.target.value as "contain" | "cover",
-                          },
-                        }))
+                        updateSettingsLocal({
+                          headerSize: e.target.value as HeaderSizePreset,
+                        })
                       }
                       className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm font-medium text-[var(--color-ink)]"
                     >
-                      <option value="contain">Pas Utuh (Tanpa Terpotong)</option>
-                      <option value="cover">Isi Penuh (Full Layar)</option>
+                      <option value="compact">Kecil (Ringkas)</option>
+                      <option value="normal">Sedang (Standar)</option>
+                      <option value="large">Besar (TV Jauh)</option>
                     </select>
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
+                    Rasio Tampil Media
+                  </label>
+                  <select
+                    value={state.settings.fitMode}
+                    onChange={(e) =>
+                      updateSettingsLocal({
+                        fitMode: e.target.value as "contain" | "cover",
+                      })
+                    }
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm font-medium text-[var(--color-ink)]"
+                  >
+                    <option value="contain">Pas Utuh (Tanpa Terpotong)</option>
+                    <option value="cover">Isi Penuh (Full Layar)</option>
+                  </select>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -513,13 +547,7 @@ export default function AdminContentPage() {
                       type="checkbox"
                       checked={state.settings.showHeader}
                       onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            showHeader: e.target.checked,
-                          },
-                        }))
+                        updateSettingsLocal({ showHeader: e.target.checked })
                       }
                       className="h-4 w-4 accent-[var(--color-accent)]"
                     />
@@ -530,13 +558,7 @@ export default function AdminContentPage() {
                       type="checkbox"
                       checked={state.settings.showClock}
                       onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            showClock: e.target.checked,
-                          },
-                        }))
+                        updateSettingsLocal({ showClock: e.target.checked })
                       }
                       className="h-4 w-4 accent-[var(--color-accent)]"
                     />
@@ -547,13 +569,7 @@ export default function AdminContentPage() {
                       type="checkbox"
                       checked={state.settings.videoLoop}
                       onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            videoLoop: e.target.checked,
-                          },
-                        }))
+                        updateSettingsLocal({ videoLoop: e.target.checked })
                       }
                       className="h-4 w-4 accent-[var(--color-accent)]"
                     />
@@ -564,13 +580,7 @@ export default function AdminContentPage() {
                       type="checkbox"
                       checked={state.settings.videoMuted}
                       onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            videoMuted: e.target.checked,
-                          },
-                        }))
+                        updateSettingsLocal({ videoMuted: e.target.checked })
                       }
                       className="h-4 w-4 accent-[var(--color-accent)]"
                     />
@@ -586,13 +596,7 @@ export default function AdminContentPage() {
                       type="text"
                       value={state.settings.tickerLabel}
                       onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            tickerLabel: e.target.value,
-                          },
-                        }))
+                        updateSettingsLocal({ tickerLabel: e.target.value })
                       }
                       className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
                     />
@@ -605,13 +609,7 @@ export default function AdminContentPage() {
                       type="text"
                       value={state.settings.tickerText}
                       onChange={(e) =>
-                        setState((p) => ({
-                          ...p,
-                          settings: {
-                            ...p.settings,
-                            tickerText: e.target.value,
-                          },
-                        }))
+                        updateSettingsLocal({ tickerText: e.target.value })
                       }
                       placeholder="Kosongkan untuk sembunyikan"
                       className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
@@ -634,13 +632,7 @@ export default function AdminContentPage() {
                     type="text"
                     value={state.settings.panelHeading}
                     onChange={(e) =>
-                      setState((p) => ({
-                        ...p,
-                        settings: {
-                          ...p.settings,
-                          panelHeading: e.target.value,
-                        },
-                      }))
+                      updateSettingsLocal({ panelHeading: e.target.value })
                     }
                     className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
                   />
@@ -654,13 +646,7 @@ export default function AdminContentPage() {
                     rows={2}
                     value={state.settings.panelSubheading}
                     onChange={(e) =>
-                      setState((p) => ({
-                        ...p,
-                        settings: {
-                          ...p.settings,
-                          panelSubheading: e.target.value,
-                        },
-                      }))
+                      updateSettingsLocal({ panelSubheading: e.target.value })
                     }
                     className="mt-1 w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] p-3 text-sm text-[var(--color-ink)]"
                   />
@@ -674,10 +660,7 @@ export default function AdminContentPage() {
                     type="text"
                     value={state.settings.footerText}
                     onChange={(e) =>
-                      setState((p) => ({
-                        ...p,
-                        settings: { ...p.settings, footerText: e.target.value },
-                      }))
+                      updateSettingsLocal({ footerText: e.target.value })
                     }
                     className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
                   />
@@ -685,13 +668,13 @@ export default function AdminContentPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                    PIN Kunci Halaman Admin (4-12 karakter; kosongkan agar tanpa PIN)
+                    Password Halaman Admin (4-24 karakter)
                   </label>
                   <input
-                    type="text"
+                    type="password"
                     value={newPin}
                     onChange={(e) => setNewPin(e.target.value)}
-                    placeholder="Kosongkan jika tanpa PIN"
+                    placeholder="Minimal 4 karakter"
                     className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
                   />
                 </div>

@@ -84,10 +84,22 @@ function normalizeSettings(raw?: Partial<WallSettings>): WallSettings {
   if (!raw?.displayMode && (raw?.autoRotateSec ?? 0) > 0) {
     merged.displayMode = "slideshow";
   }
+  if (!raw?.adminPin || !raw.adminPin.trim()) {
+    merged.adminPin = DEFAULT_SETTINGS.adminPin;
+  }
   return merged;
 }
 
 export function getInitialWallState(): WallState {
+  return {
+    items: STARTER_ITEMS,
+    activeId: STARTER_ITEMS[0].id,
+    settings: DEFAULT_SETTINGS,
+    updatedAt: 0,
+  };
+}
+
+export function getLocalMirrorState(): WallState {
   if (typeof window !== "undefined") {
     try {
       const raw = window.localStorage.getItem(LOCAL_MIRROR_KEY);
@@ -103,15 +115,10 @@ export function getInitialWallState(): WallState {
         }
       }
     } catch {
-      // Fallback to starter items below
+      // Fallback to initial state below
     }
   }
-  return {
-    items: STARTER_ITEMS,
-    activeId: STARTER_ITEMS[0].id,
-    settings: DEFAULT_SETTINGS,
-    updatedAt: Date.now(),
-  };
+  return getInitialWallState();
 }
 
 export async function loadWallState(): Promise<WallState> {
@@ -140,7 +147,7 @@ export async function loadWallState(): Promise<WallState> {
   } catch {
     // Ignore IDB failure and fallback to local mirror
   }
-  return getInitialWallState();
+  return getLocalMirrorState();
 }
 
 export async function persistAndBroadcastState(state: WallState): Promise<void> {

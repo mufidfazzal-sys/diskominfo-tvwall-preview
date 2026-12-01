@@ -5,6 +5,7 @@ import { WallFrameShell } from "@/components/WallFrameShell";
 import type { WallState } from "@/lib/types";
 import {
   getInitialWallState,
+  getLocalMirrorState,
   loadWallState,
   subscribeWallUpdates,
 } from "@/lib/wallStore";
@@ -13,6 +14,7 @@ export function TvWallStageView() {
   const [state, setState] = useState<WallState>(() => getInitialWallState());
 
   useEffect(() => {
+    setState(getLocalMirrorState());
     const syncNow = () => {
       void loadWallState().then((loaded) => setState(loaded));
     };

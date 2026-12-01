@@ -9,3 +9,4 @@
 - [x] Upgrade `/admin`: pratinjau 16:9 langsung, upload berkas/URL, edit judul/URL/durasi per item, mode `Still` vs `Slide Show`, & 5 efek transisi (`Fade`, `Slide`, `Zoom`, `Reveal`, `Instan`)
 - [x] Verifikasi `next build`, Vision QA interaktif (`/admin/` & `/`), & Git restore point `restore-verified-v4`
 - [x] Tambah konverter otomatis embed URL (YouTube `watch`/`youtu.be`/`shorts`/`live`/`playlist`, Vimeo, Google Drive/Docs/Sheets/Slides, media langsung) & kontrol `Bisukan (Autoplay)`
+- [x] Tambah pengaturan ukuran header (`compact` / `normal` / `large`) di `/admin` & kunci default akses `/admin` dengan password `"maszen"`

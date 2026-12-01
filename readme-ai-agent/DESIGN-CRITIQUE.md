@@ -31,3 +31,7 @@
 
 ## 7. Vision QA Auto-Embed Link URL & YouTube (`v6`)
 - **Uji Live Chrome (`qa-admin-youtube.webp`, `qa-home-youtube.webp`):** Input `https://www.youtube.com/watch?v=aqz-KE-bpKQ` otomatis berubah menjadi `https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=1&rel=0&modestbranding=1&playsinline=1&mute=1&loop=1&playlist=aqz-KE-bpKQ`, berlabel `YouTube Embed` di `/admin`, dan langsung autoplay layar penuh di `/`.
+
+## 8. Vision QA Pengaturan Ukuran Header & Password Admin (`v7`)
+- **Uji Lock `/admin` (`qa-admin-lock.webp`):** Halaman `/admin` terkunci sebelum hidrasi selesai (`hasFormControls: 0`), terbuka dengan password `"maszen"`, dilengkapi tombol `Kunci` dan ubah password (`4–24` karakter).
+- **Uji Ukuran Header (`qa-home-large-ok.webp`, `qa-home-compact-ok.webp`):** `Besar` = `headerHeight: 101px` (`logo: 56px`), `Sedang` = `73px` (`40px`), `Kecil` = `48px` (`28px`), `overflow: false`.
