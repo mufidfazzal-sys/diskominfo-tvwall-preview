@@ -123,7 +123,7 @@ export const DEFAULT_SETTINGS: WallSettings = {
   panelSubheading:
     "Unggah video, gambar, dokumen Office, tautan YouTube/web, atur ukuran header, serta mode Still atau Slide Show untuk layar TV landscape.",
   footerText:
-    "Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media",
+    "Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media by zainabie",
   hasCustomLogo: false,
   wallAccentPreset: "midnight",
   headerSize: "normal",

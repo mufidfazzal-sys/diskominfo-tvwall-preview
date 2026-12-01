@@ -87,6 +87,12 @@ function normalizeSettings(raw?: Partial<WallSettings>): WallSettings {
   if (!raw?.adminPin || !raw.adminPin.trim()) {
     merged.adminPin = DEFAULT_SETTINGS.adminPin;
   }
+  if (
+    raw?.footerText ===
+    "Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media"
+  ) {
+    merged.footerText = DEFAULT_SETTINGS.footerText;
+  }
   return merged;
 }
 
