@@ -7,3 +7,4 @@
 | `restore-verified-v2` | `2201325` | 2026-12-01 | Tambah halaman Admin Konten (`/admin`), edit logo/teks/tema/playlist/PIN, lolos `next build` & Vision QA | `git reset --hard 2201325` |
 | `restore-verified-v3` | `d416ff8` | 2026-12-01 | Jadikan `/` TV Wall full-screen bersih tanpa toolbar (`cleanDisplay`), pindah Ruang Kendali ke `/panel`, & tambah motion logo 60fps | `git reset --hard d416ff8` |
 | `restore-verified-v4` | `c59511d` | 2026-12-01 | Upgrade `/admin` dengan pratinjau 16:9 langsung, upload/edit URL & durasi, mode `Still` vs `Slide Show`, & 5 efek transisi | `git reset --hard c59511d` |
+| `restore-verified-v5` | `d37b558` | 2026-12-01 | Hilangkan pill nama file dari header TV Wall & bersihkan teks loading | `git reset --hard d37b558` |
