@@ -39,3 +39,6 @@
 ## 9. Vision QA Penyatuan Ruang Kendali ke `/admin` (`v8`)
 - **Build & Rute (`next build`):** Hanya `/`, `/admin`, `/wall` (`6/6` static pages; `/panel` terhapus bersih).
 - **Inspeksi Visual (`qa-admin-unified.webp`):** Header `/admin` menampilkan `Kunci`, `Tab TV Wall`, & `Buka Jendela TV Wall (HDMI)`; pratinjau punya tombol `Fullscreen`, `Tes Transisi`, & `Panduan 2 Layar`, `links: ["/", "/"]`, `overflow: false`, `imgsOk: true`.
+
+## 10. Vision QA Parameter Lengkap Teks Berjalan (`v9`)
+- **Uji Live Chrome (`qa-admin-ticker.webp`, `qa-home-ticker.webp`):** Pengaturan `Kecepatan 10 dtk`, `Jalan ke Kanan` (`tvTickerScrollRight`), `Besar`, & tema `Kuning Emas Kontras Tinggi` (`gold-alert`) langsung tampil rapi di `/` dengan `overflow: false` dan `tickerDur: "10s"`.

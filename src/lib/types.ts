@@ -11,6 +11,12 @@ export type WallAccentPreset = "midnight" | "pemkot-blue" | "emerald";
 
 export type HeaderSizePreset = "compact" | "normal" | "large";
 
+export type TickerDirection = "left" | "right";
+
+export type TickerSizePreset = "sm" | "md" | "lg";
+
+export type TickerThemePreset = "dark" | "pemkot-blue" | "gold-alert" | "crimson-urgent";
+
 export type DisplayMode = "still" | "slideshow";
 
 export type TransitionEffect = "none" | "fade" | "slide" | "zoom" | "reveal";
@@ -32,8 +38,15 @@ export interface WallSettings {
   fitMode: "contain" | "cover";
   showHeader: boolean;
   showClock: boolean;
+  tickerEnabled: boolean;
   tickerText: string;
   tickerLabel: string;
+  tickerShowLabel: boolean;
+  tickerSpeedSec: number;
+  tickerDurationSec: number;
+  tickerDirection: TickerDirection;
+  tickerSize: TickerSizePreset;
+  tickerTheme: TickerThemePreset;
   videoLoop: boolean;
   videoMuted: boolean;
   officeZoom: number;
@@ -66,8 +79,15 @@ export const DEFAULT_SETTINGS: WallSettings = {
   fitMode: "contain",
   showHeader: true,
   showClock: true,
+  tickerEnabled: true,
   tickerText: "",
   tickerLabel: "Informasi Pemkot",
+  tickerShowLabel: true,
+  tickerSpeedSec: 28,
+  tickerDurationSec: 0,
+  tickerDirection: "left",
+  tickerSize: "md",
+  tickerTheme: "dark",
   videoLoop: true,
   videoMuted: true,
   officeZoom: 100,

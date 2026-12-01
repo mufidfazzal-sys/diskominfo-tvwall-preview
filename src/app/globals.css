@@ -122,11 +122,29 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+@keyframes tvTickerScrollRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
 .tv-ticker-track {
   display: inline-flex;
+  min-width: max-content;
   white-space: nowrap;
   will-change: transform;
-  animation: tvTickerScroll 28s linear infinite;
+  animation: tvTickerScroll var(--tv-ticker-dur, 28s) linear infinite;
+}
+
+.tv-ticker-track-right {
+  display: inline-flex;
+  min-width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: tvTickerScrollRight var(--tv-ticker-dur, 28s) linear infinite;
 }
 
 /* Official Logo Ambient & Entrance Motion (GPU transform + opacity only) */
@@ -297,7 +315,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tv-ticker-track,
   .tv-stage-enter {
     animation: none !important;
   }

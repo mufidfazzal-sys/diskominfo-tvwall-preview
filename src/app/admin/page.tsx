@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AdminPlaylistManager } from "@/components/admin/AdminPlaylistManager";
 import { AdminPreviewBox } from "@/components/admin/AdminPreviewBox";
+import { AdminTickerSettings } from "@/components/admin/AdminTickerSettings";
 import { useOrgLogo } from "@/hooks/useOrgLogo";
 import {
   CUSTOM_LOGO_ID,
@@ -596,38 +597,13 @@ export default function AdminContentPage() {
                     />
                   </label>
                 </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                      Label Teks Berjalan
-                    </label>
-                    <input
-                      type="text"
-                      value={state.settings.tickerLabel}
-                      onChange={(e) =>
-                        updateSettingsLocal({ tickerLabel: e.target.value })
-                      }
-                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                      Teks Berjalan (Opsional)
-                    </label>
-                    <input
-                      type="text"
-                      value={state.settings.tickerText}
-                      onChange={(e) =>
-                        updateSettingsLocal({ tickerText: e.target.value })
-                      }
-                      placeholder="Kosongkan untuk sembunyikan"
-                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
-                    />
-                  </div>
-                </div>
               </div>
             </section>
+
+            <AdminTickerSettings
+              settings={state.settings}
+              onUpdate={updateSettingsLocal}
+            />
 
             <section className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5">
               <h2 className="text-base font-bold text-[var(--color-ink)]">
