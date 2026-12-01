@@ -12,10 +12,12 @@ import {
   Monitor,
   Plus,
   Presentation,
+  Settings,
   Trash2,
   Upload,
 } from "lucide-react";
 import { WallFrameShell } from "@/components/WallFrameShell";
+import { useOrgLogo } from "@/hooks/useOrgLogo";
 import { detectMediaKind, UrlInputSchema } from "@/lib/officeParsers";
 import type { MediaKind, WallItem, WallSettings, WallState } from "@/lib/types";
 import {
@@ -26,6 +28,7 @@ import {
   loadWallState,
   persistAndBroadcastState,
   saveBinaryFile,
+  subscribeWallUpdates,
   updateSettingsPatch,
 } from "@/lib/wallStore";
 
@@ -59,15 +62,27 @@ export default function ControlPanelPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    void loadWallState().then((loaded) => setState(loaded));
+    const sync = () => {
+      void loadWallState().then((loaded) => setState(loaded));
+    };
+    sync();
+    return subscribeWallUpdates(sync);
   }, []);
+
+  const logoSrc = useOrgLogo(state.settings.hasCustomLogo);
+
+  const visibleItems = useMemo(
+    () => state.items.filter((it) => it.enabled !== false),
+    [state.items]
+  );
 
   const activeItem = useMemo(
     () =>
-      state.items.find((it) => it.id === state.activeId) ??
+      visibleItems.find((it) => it.id === state.activeId) ??
+      visibleItems[0] ??
       state.items[0] ??
       null,
-    [state.items, state.activeId]
+    [visibleItems, state.items, state.activeId]
   );
 
   const commitState = async (next: WallState) => {
@@ -96,6 +111,7 @@ export default function ControlPanelPage() {
         kind,
         mimeType: file.type || "application/octet-stream",
         sizeBytes: file.size,
+        enabled: true,
         createdAt: Date.now(),
       });
     }
@@ -144,6 +160,7 @@ export default function ControlPanelPage() {
       mimeType: "text/uri-list",
       sizeBytes: 0,
       url: cleanUrl,
+      enabled: true,
       createdAt: Date.now(),
     };
 
@@ -204,21 +221,28 @@ export default function ControlPanelPage() {
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-8">
           <div className="flex min-w-0 items-center gap-3.5">
             <img
-              src="/assets/logo-pemkot-surabaya.svg"
-              alt="Lambang Pemerintah Kota Surabaya"
+              src={logoSrc}
+              alt={`Lambang ${state.settings.orgSubtitle}`}
               className="h-11 w-11 shrink-0 object-contain"
             />
             <div className="flex min-w-0 flex-col">
               <span className="text-xs font-semibold text-[var(--color-accent)]">
-                Pemerintah Kota Surabaya
+                {state.settings.orgSubtitle}
               </span>
               <span className="truncate text-base font-bold leading-tight text-[var(--color-ink)] sm:text-lg">
-                Dinas Komunikasi dan Informatika
+                {state.settings.orgTitle}
               </span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/admin"
+              className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 text-sm font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.97] hover:bg-[var(--color-paper-3)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+            >
+              <Settings className="h-4 w-4" />
+              Admin Konten
+            </Link>
             <Link
               href="/wall"
               className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 text-sm font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.97] hover:bg-[var(--color-paper-3)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
@@ -245,10 +269,10 @@ export default function ControlPanelPage() {
           <section className="flex flex-col gap-5 lg:col-span-5">
             <div>
               <h1 className="text-2xl font-bold leading-tight text-[var(--color-ink)] sm:text-3xl">
-                Ruang Kendali TV Wall & Pratinjau Berkas
+                {state.settings.panelHeading}
               </h1>
               <p className="mt-1.5 text-sm text-[var(--color-ink-2)]">
-                Pilih video, gambar, dokumen Office, atau tautan URL untuk ditayangkan ke monitor TV landscape.
+                {state.settings.panelSubheading}
               </p>
             </div>
 
@@ -352,14 +376,17 @@ export default function ControlPanelPage() {
             <div className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-[var(--color-ink)]">
-                  Daftar Sumber Pratinjau ({state.items.length})
+                  Daftar Sumber Pratinjau ({visibleItems.length})
                 </h2>
-                <span className="text-xs text-[var(--color-muted)]">
-                  Klik untuk tayangkan
-                </span>
+                <Link
+                  href="/admin"
+                  className="text-xs font-semibold text-[var(--color-accent)] hover:underline"
+                >
+                  Atur Urutan / Edit
+                </Link>
               </div>
               <ul className="mt-3 flex max-h-[260px] flex-col gap-2 overflow-y-auto">
-                {state.items.map((item) => {
+                {visibleItems.map((item) => {
                   const isActive = activeItem?.id === item.id;
                   return (
                     <li
@@ -406,7 +433,7 @@ export default function ControlPanelPage() {
               </h2>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm font-medium">
-                  <span>Header Diskominfo</span>
+                  <span>Header Instansi</span>
                   <input
                     type="checkbox"
                     checked={state.settings.showHeader}
@@ -520,15 +547,21 @@ export default function ControlPanelPage() {
 
       <footer className="border-t border-[var(--color-rule)] py-5">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-8">
-          <span>
-            Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media
-          </span>
-          <Link
-            href="/wall"
-            className="font-semibold text-[var(--color-ink-2)] hover:underline"
-          >
-            Buka Mode Layar TV Wall 16:9
-          </Link>
+          <span>{state.settings.footerText}</span>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/admin"
+              className="font-semibold text-[var(--color-ink-2)] hover:underline"
+            >
+              Admin Konten
+            </Link>
+            <Link
+              href="/wall"
+              className="font-semibold text-[var(--color-ink-2)] hover:underline"
+            >
+              Mode Layar TV Wall 16:9
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

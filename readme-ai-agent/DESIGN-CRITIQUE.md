@@ -11,3 +11,8 @@
 | Teks panduan 2 layar di `/` sempat memakai kata santai `lu` | Diganti ke bahasa formal `Anda` | Guardrail copywriting instansi resmi Pemerintah Kota Surabaya |
 
 - **Cek Overflow & Tombol 2 Baris (`360x800`, `390x844`, `412x915`, `844x390`, `768x1024`, `1280x800`, `1440x900`, `1920x1080`):** `overflow: false`, `leaked: []`, `wrapped: []`, `imgs: ok: true`.
+
+## 3. Vision QA Halaman Admin Konten (`/admin/`, `/`, & `/wall/`)
+- **Build Statis (`next build`):** Next.js `15.5.29`, `Exporting (2/2)` bersih untuk `/`, `/admin`, dan `/wall`.
+- **Cek Overflow & Gambar (`home-1280`, `admin-1280`, `admin-360`, `admin-768`, `wall-1920`):** `overflow: false`, `leaked: []`, `wrapped: []`, `imgs: ok: true`.
+- **Inspeksi Visual (`qa-admin-1280.png`, `qa-admin-360.png`, `qa-home-1280.png`, `qa-wall-1920.png`):** Layout grid 2 kolom di desktop (`1280x800`) dan 1 kolom di mobile (`360x800`) sejajar rapi tanpa tumpang tindih atau teks terpotong.

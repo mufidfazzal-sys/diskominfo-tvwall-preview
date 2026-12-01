@@ -1,22 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { WallItem } from "@/lib/types";
+import { useOrgLogo } from "@/hooks/useOrgLogo";
+import type { WallItem, WallSettings } from "@/lib/types";
 import { getKindLabel } from "@/lib/wallStore";
 
 interface DiskominfoFrameHeaderProps {
   activeItem: WallItem | null;
-  showClock: boolean;
+  settings: WallSettings;
   compact?: boolean;
 }
 
+const PRESET_HEADER_CLASSES: Record<WallSettings["wallAccentPreset"], string> = {
+  midnight: "bg-[var(--stage-header)] border-[var(--stage-rule)]",
+  "pemkot-blue": "bg-[#0B2246] border-[#1E3F73]",
+  emerald: "bg-[#0B241A] border-[#1A4D38]",
+};
+
 export function DiskominfoFrameHeader({
   activeItem,
-  showClock,
+  settings,
   compact = false,
 }: DiskominfoFrameHeaderProps) {
   const [clockLabel, setClockLabel] = useState<string>("--:--:-- WIB");
-  const [dateLabel, setDateLabel] = useState<string>("Pemerintah Kota Surabaya");
+  const [dateLabel, setDateLabel] = useState<string>(settings.orgSubtitle);
+  const logoSrc = useOrgLogo(settings.hasCustomLogo);
 
   useEffect(() => {
     const updateClock = () => {
@@ -42,16 +50,20 @@ export function DiskominfoFrameHeader({
     return () => window.clearInterval(timer);
   }, []);
 
+  const headerPresetCls =
+    PRESET_HEADER_CLASSES[settings.wallAccentPreset] ??
+    PRESET_HEADER_CLASSES.midnight;
+
   return (
     <header
-      className={`flex items-center justify-between gap-3 border-b border-[var(--stage-rule)] bg-[var(--stage-header)] text-[var(--stage-ink)] ${
+      className={`flex items-center justify-between gap-3 border-b text-[var(--stage-ink)] ${headerPresetCls} ${
         compact ? "px-4 py-2" : "px-6 py-3"
       }`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <img
-          src="/assets/logo-pemkot-surabaya.svg"
-          alt="Lambang Pemerintah Kota Surabaya"
+          src={logoSrc}
+          alt={`Lambang ${settings.orgSubtitle}`}
           className={`${compact ? "h-8 w-8" : "h-10 w-10"} shrink-0 object-contain`}
         />
         <div className="flex min-w-0 flex-col">
@@ -60,14 +72,14 @@ export function DiskominfoFrameHeader({
               compact ? "text-xs sm:text-sm" : "text-sm sm:text-base"
             }`}
           >
-            Dinas Komunikasi dan Informatika Kota Surabaya
+            {settings.orgTitle}
           </span>
           <span
             className={`truncate font-semibold text-[var(--stage-gold)] ${
               compact ? "text-[11px]" : "text-xs"
             }`}
           >
-            Pemerintah Kota Surabaya
+            {settings.orgSubtitle}
           </span>
         </div>
       </div>
@@ -84,7 +96,7 @@ export function DiskominfoFrameHeader({
           </div>
         )}
 
-        {showClock && (
+        {settings.showClock && (
           <div className="flex flex-col items-end text-right">
             <span
               className={`font-mono-num font-semibold leading-tight text-[var(--stage-ink)] ${

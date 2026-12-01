@@ -7,6 +7,8 @@ export type MediaKind =
   | "pptx"
   | "url";
 
+export type WallAccentPreset = "midnight" | "pemkot-blue" | "emerald";
+
 export interface WallItem {
   id: string;
   name: string;
@@ -15,6 +17,7 @@ export interface WallItem {
   sizeBytes: number;
   url?: string;
   builtinPath?: string;
+  enabled?: boolean;
   createdAt: number;
 }
 
@@ -23,10 +26,20 @@ export interface WallSettings {
   showHeader: boolean;
   showClock: boolean;
   tickerText: string;
+  tickerLabel: string;
   videoLoop: boolean;
   videoMuted: boolean;
   officeZoom: number;
   pptxAutoAdvanceSec: number;
+  autoRotateSec: number;
+  orgTitle: string;
+  orgSubtitle: string;
+  panelHeading: string;
+  panelSubheading: string;
+  footerText: string;
+  hasCustomLogo: boolean;
+  wallAccentPreset: WallAccentPreset;
+  adminPin: string;
 }
 
 export interface WallState {
@@ -36,15 +49,29 @@ export interface WallState {
   updatedAt: number;
 }
 
+export const CUSTOM_LOGO_ID = "custom-org-logo";
+
 export const DEFAULT_SETTINGS: WallSettings = {
   fitMode: "contain",
   showHeader: true,
   showClock: true,
   tickerText: "",
+  tickerLabel: "Informasi Pemkot",
   videoLoop: true,
   videoMuted: false,
   officeZoom: 100,
   pptxAutoAdvanceSec: 0,
+  autoRotateSec: 0,
+  orgTitle: "Dinas Komunikasi dan Informatika Kota Surabaya",
+  orgSubtitle: "Pemerintah Kota Surabaya",
+  panelHeading: "Ruang Kendali TV Wall & Pratinjau Berkas",
+  panelSubheading:
+    "Pilih video, gambar, dokumen Office, atau tautan URL untuk ditayangkan ke monitor TV landscape.",
+  footerText:
+    "Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media",
+  hasCustomLogo: false,
+  wallAccentPreset: "midnight",
+  adminPin: "",
 };
 
 export const STARTER_ITEMS: WallItem[] = [
@@ -55,6 +82,7 @@ export const STARTER_ITEMS: WallItem[] = [
     mimeType: "image/jpeg",
     sizeBytes: 171186,
     builtinPath: "/assets/balai-kota-surabaya.jpg",
+    enabled: true,
     createdAt: 1733011200000,
   },
   {
@@ -64,6 +92,7 @@ export const STARTER_ITEMS: WallItem[] = [
     mimeType: "image/png",
     sizeBytes: 2224415,
     builtinPath: "/assets/sample-ppid-poster.png",
+    enabled: true,
     createdAt: 1733011201000,
   },
   {
@@ -73,6 +102,7 @@ export const STARTER_ITEMS: WallItem[] = [
     mimeType: "text/uri-list",
     sizeBytes: 0,
     url: "https://surabaya.go.id",
+    enabled: true,
     createdAt: 1733011202000,
   },
 ];

@@ -1,6 +1,6 @@
 # Project Brain State (`readme-ai-agent/AGENTS.md`)
 
 - **Project:** Diskominfo Surabaya TV Wall & Multi-Format Media Preview
-- **Stage:** Verified Production Static Build (`out/`).
-- **Confirmed Choices:** Style `Cobalt Resmi` (`/`) + `Midnight TV Wall` (`/wall`), Next.js 15 Static Export (`output: 'export'`), official Pemkot Surabaya logo + Diskominfo header + WIB clock + optional ticker.
-- **QA:** `next build` passed, 0 meta-jargon leaks, 8-viewport CDP Vision QA passed (`360x800` to `1920x1080`, 0 horizontal overflow, 0 wrapped buttons).
+- **Stage:** Production Static Build + `/admin` CMS (`output: 'export'`).
+- **Routes:** `/` (Ruang Kendali), `/admin` (Admin Konten & Pengaturan), `/wall` (TV Wall 16:9 Landscape).
+- **Last Milestone:** Built `/admin` (custom logo, org title/subtitle, UI copy, playlist order/visibility, auto-rotate, local PIN); verifying build & Vision QA.

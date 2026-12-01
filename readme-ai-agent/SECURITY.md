@@ -1,8 +1,6 @@
 # Security Policy & 7-Layer Hardening (`SECURITY.md`)
 
-1. **Secrets & Server Isolation:** Modul akses file lokal dan konversi dokumen wajib memakai `import "server-only"`, nol rahasia di `NEXT_PUBLIC_*`.
-2. **Upload Validation (MIME + Size Cap):** Validasi tipe ekstensi & magic bytes (`mp4, webm, mov, png, jpg, jpeg, webp, svg, pdf, docx, xlsx, pptx`) dengan Zod + batas ukuran upload terukur; SVG disanitasi atau dirender via `<img>` (bukan inline `<svg>` mentah) untuk mencegah XSS.
-3. **DOCX / HTML Preview Sanitization:** Output HTML dari `mammoth` wajib disanitasi ketat (DOMPurify) — nol `dangerouslySetInnerHTML` mentah.
-4. **SSRF & URL Validation:** Link URL yang dimasukkan untuk pratinjau divalidasi protokolnya (`http:` / `https:` saja; blokir `javascript:`, `file:`, `data:`) dengan Zod.
-5. **Security Headers:** `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, CSP ketat tanpa `unsafe-eval`.
-6. **CONSTRAINTS:** Dilarang memanggil layanan konverter dokumen cloud eksternal agar dokumen internal Pemkot tetap berada di jaringan lokal.
+1. **Static Client-Side Boundary:** Aplikasi berjalan sebagai Static Export (`output: 'export'`). Seluruh unggahan media, dokumen Office, dan pengaturan `/admin` tersimpan lokal di perangkat (`IndexedDB` + `localStorage`), nol transmisi ke server pihak ketiga.
+2. **Admin PIN Lokal (Honest Threat Model):** Fitur PIN pada `/admin` dirancang untuk mencegah staf umum mengubah identitas header/playlist secara tidak sengaja di laptop yang sama; karena aplikasi bersifat static client-side tanpa server otentikasi, PIN ini bukan pengganti otentikasi server jika suatu saat dipublikasikan ke jaringan multi-pengguna (wajib upgrade ke Next.js Hybrid + BaaS bila butuh kontrol akses server-side).
+3. **DOCX & Upload Hygiene:** Output HTML `mammoth` disanitasi via `dompurify`; SVG dirender lewat `<img>`; URL divalidasi `http:`/`https:` dengan `zod` (menolak `javascript:`, `data:`, `file:`).
+4. **CONSTRAINTS:** Zero `dangerouslySetInnerHTML` tanpa sanitasi; zero eval; zero leak rahasia.

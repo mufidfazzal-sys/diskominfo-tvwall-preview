@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Maximize2, Minimize2, Scaling } from "lucide-react";
+import { ArrowLeft, Maximize2, Minimize2, Scaling, Settings } from "lucide-react";
 import { WallFrameShell } from "@/components/WallFrameShell";
 import type { WallState } from "@/lib/types";
 import {
@@ -23,9 +23,30 @@ export default function TvWallDisplayPage() {
       void loadWallState().then((loaded) => setState(loaded));
     };
     syncNow();
-    const unsub = subscribeWallUpdates(syncNow);
-    return unsub;
+    return subscribeWallUpdates(syncNow);
   }, []);
+
+  const enabledItems = useMemo(
+    () => state.items.filter((it) => it.enabled !== false),
+    [state.items]
+  );
+
+  useEffect(() => {
+    const sec = state.settings.autoRotateSec;
+    if (!sec || sec <= 0 || enabledItems.length <= 1) return;
+
+    const timer = window.setInterval(() => {
+      setState((prev) => {
+        const list = prev.items.filter((it) => it.enabled !== false);
+        if (list.length <= 1) return prev;
+        const currIdx = list.findIndex((it) => it.id === prev.activeId);
+        const nextIdx = currIdx >= 0 ? (currIdx + 1) % list.length : 0;
+        return { ...prev, activeId: list[nextIdx].id };
+      });
+    }, sec * 1000);
+
+    return () => window.clearInterval(timer);
+  }, [state.settings.autoRotateSec, enabledItems.length]);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -55,10 +76,10 @@ export default function TvWallDisplayPage() {
 
   const activeItem = useMemo(
     () =>
-      state.items.find((it) => it.id === state.activeId) ??
-      state.items[0] ??
+      enabledItems.find((it) => it.id === state.activeId) ??
+      enabledItems[0] ??
       null,
-    [state.items, state.activeId]
+    [enabledItems, state.activeId]
   );
 
   const toggleFullscreen = async () => {
@@ -96,6 +117,13 @@ export default function TvWallDisplayPage() {
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Panel Kendali
+        </Link>
+        <Link
+          href="/admin"
+          className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-[var(--stage-ink)] hover:bg-[var(--stage-surface)]"
+        >
+          <Settings className="h-3.5 w-3.5" />
+          Admin
         </Link>
         <button
           type="button"

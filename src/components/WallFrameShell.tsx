@@ -30,7 +30,7 @@ export function WallFrameShell({
       {settings.showHeader && (
         <DiskominfoFrameHeader
           activeItem={activeItem}
-          showClock={settings.showClock}
+          settings={settings}
           compact={compact}
         />
       )}
@@ -50,7 +50,7 @@ export function WallFrameShell({
           }`}
         >
           <div className="shrink-0 border-r border-[var(--stage-rule)] bg-[var(--stage-surface)] px-3 py-0.5 font-semibold text-[var(--stage-gold)]">
-            Informasi Pemkot
+            {settings.tickerLabel || "Informasi Pemkot"}
           </div>
           <div className="relative min-w-0 flex-1 overflow-hidden px-4">
             <div className="tv-ticker-track gap-12 font-medium text-[var(--stage-ink)]">

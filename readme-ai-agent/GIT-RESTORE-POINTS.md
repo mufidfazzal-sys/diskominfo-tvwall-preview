@@ -1,3 +1,6 @@
 # Git Restore Points (`GIT-RESTORE-POINTS.md`)
 
-- Belum diinisialisasi repository Git (proyek masih di Tahap 1 & Tahap 2 perencanaan sebelum `web-builder`). Akan dibuat snapshot awal sebelum scaffolding Next.js 15 dimulai.
+| Tag | Commit | Tanggal | Ringkasan | Rollback Command |
+|---|---|---|---|---|
+| `restore-pre-build` | `0a9fa8c` | 2026-12-01 | Snapshot awal sebelum build Next.js 15 | `git reset --hard 0a9fa8c` |
+| `restore-verified-v1` | `9d7ec3b` | 2026-12-01 | Build statis Next.js 15 (`/` & `/wall`) lolos `next build` & Vision QA 8 viewport (`360x800`–`1920x1080`) | `git reset --hard 9d7ec3b` |
