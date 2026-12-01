@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="cobalt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pratinjau Arah Visual: Sistem TV Wall Diskominfo Kota Surabaya</title>
+  <meta name="description" content="Pratinjau enam arah visual aplikasi TV Wall dan pratinjau media resmi Dinas Komunikasi dan Informatika Kota Surabaya." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · macrostructure: Multi-Theme Specimen · nav: N2 · footer: Ft8 · theme: Cobalt / Midnight / Studio / Blueprint / Formwork / Dusk · contrast: pass (40-41) · slop: pass (58/58) · deck: -cta +live-tv-wall-preview-in-hero · signature: Interactive 4-Format TV Wall Frame */
+
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-12: 12px;
+  --space-md: 16px;
+  --space-20: 20px;
+  --space-lg: 24px;
+  --space-32: 32px;
+  --space-xl: 40px;
+  --space-48: 48px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --container-max: 1240px;
+  --grid-gap: 24px;
+  --dur-micro: 150ms;
+  --dur-short: 220ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --banner-height: 56px;
+
+  --sw-bg: oklch(14% 0.015 260);
+  --sw-surface: oklch(21% 0.02 260);
+  --sw-ink: oklch(96% 0.006 250);
+  --sw-muted: oklch(74% 0.014 255);
+  --sw-rule: oklch(30% 0.02 260);
+  --sw-accent: oklch(68% 0.16 250);
+  --sw-accent-ink: oklch(14% 0.02 260);
+
+  /* Stage & Office Specimen Tokens */
+  --stage-header-bg: oklch(12% 0.02 260);
+  --stage-screen-bg: oklch(9% 0.015 260);
+  --stage-scrim-top: oklch(10% 0.02 260 / 0);
+  --stage-scrim-bottom: oklch(10% 0.02 260 / 0.92);
+  --stage-scrim-ink: oklch(98% 0.005 250);
+  --stage-scrim-muted: oklch(82% 0.01 250);
+  --stage-video-glow: oklch(24% 0.05 255 / 0.55);
+  --stage-track-bg: oklch(26% 0.02 260);
+  --stage-url-bg: oklch(13% 0.02 255);
+  --stage-url-chip: oklch(19% 0.02 255);
+  --stage-controls-bg: oklch(14% 0.02 260);
+  --office-bg: oklch(97% 0.005 250);
+  --office-ink: oklch(18% 0.02 260);
+  --office-sidebar: oklch(93% 0.01 250);
+  --office-card: oklch(99% 0.004 250);
+  --office-rule: oklch(84% 0.012 250);
+
+  /* Theme 1: Cobalt Command (Default) */
+  --color-paper: oklch(98.5% 0.005 245);
+  --color-paper-2: oklch(95% 0.009 248);
+  --color-paper-3: oklch(91% 0.012 248);
+  --color-ink: oklch(18% 0.028 260);
+  --color-ink-2: oklch(34% 0.024 258);
+  --color-muted: oklch(44% 0.018 255);
+  --color-rule: oklch(86% 0.012 248);
+  --color-accent: oklch(48% 0.20 258);
+  --color-accent-ink: oklch(98.5% 0.005 245);
+  --color-accent-wash: oklch(93% 0.03 256);
+  --color-focus: oklch(48% 0.20 258);
+  --color-stage: oklch(16% 0.024 260);
+  --color-stage-ink: oklch(96% 0.008 248);
+  --color-stage-muted: oklch(72% 0.016 255);
+  --color-stage-rule: oklch(28% 0.024 260);
+  --color-gold: oklch(76% 0.16 85);
+  --shadow-card: 0 1px 2px oklch(15% 0.02 260 / 0.06);
+
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-outer: 16px;
+  --radius-card: 12px;
+  --radius-btn: 9999px;
+}
+
+html[data-theme="midnight"] {
+  --color-paper: oklch(14% 0.014 265);
+  --color-paper-2: oklch(19% 0.018 265);
+  --color-paper-3: oklch(24% 0.022 265);
+  --color-ink: oklch(96% 0.008 250);
+  --color-ink-2: oklch(82% 0.012 252);
+  --color-muted: oklch(68% 0.015 255);
+  --color-rule: oklch(28% 0.02 265);
+  --color-accent: oklch(72% 0.16 225);
+  --color-accent-ink: oklch(14% 0.02 265);
+  --color-accent-wash: oklch(24% 0.04 235);
+  --color-focus: oklch(72% 0.16 225);
+  --color-stage: oklch(10% 0.015 265);
+  --color-stage-ink: oklch(97% 0.006 250);
+  --color-stage-muted: oklch(72% 0.014 255);
+  --color-stage-rule: oklch(26% 0.02 265);
+  --radius-outer: 12px;
+  --radius-card: 8px;
+}
+
+html[data-theme="studio"] {
+  --color-paper: oklch(96.5% 0.012 90);
+  --color-paper-2: oklch(93% 0.015 88);
+  --color-paper-3: oklch(89% 0.018 86);
+  --color-ink: oklch(17% 0.015 150);
+  --color-ink-2: oklch(34% 0.018 150);
+  --color-muted: oklch(44% 0.016 140);
+  --color-rule: oklch(84% 0.016 88);
+  --color-accent: oklch(38% 0.11 150);
+  --color-accent-ink: oklch(97% 0.01 90);
+  --color-accent-wash: oklch(91% 0.03 145);
+  --color-focus: oklch(38% 0.11 150);
+  --color-stage: oklch(16% 0.02 155);
+  --color-stage-ink: oklch(96% 0.01 90);
+  --color-stage-muted: oklch(72% 0.014 140);
+  --color-stage-rule: oklch(28% 0.022 155);
+  --font-display: "Instrument Serif", Georgia, serif;
+  --radius-outer: 8px;
+  --radius-card: 6px;
+}
+
+html[data-theme="blueprint"] {
+  --color-paper: oklch(22% 0.065 252);
+  --color-paper-2: oklch(26% 0.07 252);
+  --color-paper-3: oklch(31% 0.075 252);
+  --color-ink: oklch(96% 0.01 240);
+  --color-ink-2: oklch(84% 0.018 242);
+  --color-muted: oklch(73% 0.02 245);
+  --color-rule: oklch(38% 0.06 250);
+  --color-accent: oklch(76% 0.14 215);
+  --color-accent-ink: oklch(16% 0.05 252);
+  --color-accent-wash: oklch(28% 0.07 240);
+  --color-focus: oklch(76% 0.14 215);
+  --color-stage: oklch(16% 0.055 252);
+  --color-stage-ink: oklch(97% 0.008 240);
+  --color-stage-muted: oklch(74% 0.02 245);
+  --color-stage-rule: oklch(34% 0.06 250);
+  --radius-outer: 4px;
+  --radius-card: 4px;
+  --radius-btn: 4px;
+}
+
+html[data-theme="formwork"] {
+  --color-paper: oklch(91% 0.01 85);
+  --color-paper-2: oklch(86% 0.012 85);
+  --color-paper-3: oklch(81% 0.014 85);
+  --color-ink: oklch(14% 0.01 80);
+  --color-ink-2: oklch(30% 0.012 80);
+  --color-muted: oklch(40% 0.012 80);
+  --color-rule: oklch(22% 0.012 80);
+  --color-accent: oklch(60% 0.22 36);
+  --color-accent-ink: oklch(98% 0.006 85);
+  --color-accent-wash: oklch(88% 0.04 45);
+  --color-focus: oklch(60% 0.22 36);
+  --color-stage: oklch(14% 0.01 80);
+  --color-stage-ink: oklch(96% 0.008 85);
+  --color-stage-muted: oklch(72% 0.01 85);
+  --color-stage-rule: oklch(30% 0.012 80);
+  --radius-outer: 4px;
+  --radius-card: 0px;
+  --radius-btn: 4px;
+  --shadow-card: 4px 4px 0 var(--color-ink);
+}
+
+html[data-theme="dusk"] {
+  --color-paper: oklch(18% 0.018 258);
+  --color-paper-2: oklch(22% 0.02 258);
+  --color-paper-3: oklch(27% 0.022 258);
+  --color-ink: oklch(95% 0.008 245);
+  --color-ink-2: oklch(82% 0.012 248);
+  --color-muted: oklch(68% 0.016 250);
+  --color-rule: oklch(31% 0.02 258);
+  --color-accent: oklch(74% 0.14 78);
+  --color-accent-ink: oklch(16% 0.02 258);
+  --color-accent-wash: oklch(25% 0.035 78);
+  --color-focus: oklch(74% 0.14 78);
+  --color-stage: oklch(12% 0.016 258);
+  --color-stage-ink: oklch(96% 0.008 245);
+  --color-stage-muted: oklch(70% 0.015 250);
+  --color-stage-rule: oklch(28% 0.02 258);
+  --font-display: "Instrument Serif", Georgia, serif;
+  --radius-outer: 14px;
+  --radius-card: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scrollbar-color: var(--color-rule) var(--color-paper);
+}
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 {
+  font-style: normal;
+  font-family: var(--font-display);
+  margin: 0;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-wrap: balance;
+}
+img { display: block; max-width: 100%; }
+button, a { font-family: inherit; }
+button:disabled, [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Top Style Switcher Bar (Preview-Only Utility) */
+.switcher-bar {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  min-height: var(--banner-height);
+  background: var(--sw-bg);
+  color: var(--sw-ink);
+  border-bottom: 1px solid var(--sw-rule);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.switcher-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sw-muted);
+  white-space: nowrap;
+}
+.switcher-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.sw-btn {
+  appearance: none;
+  border: 1px solid var(--sw-rule);
+  background: var(--sw-surface);
+  color: var(--sw-ink);
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.sw-btn:active { transform: scale(0.97); }
+.sw-btn:focus-visible { outline: 2px solid var(--sw-accent); outline-offset: 2px; }
+.sw-btn[aria-pressed="true"] {
+  background: var(--sw-accent);
+  color: var(--sw-accent-ink);
+  border-color: var(--sw-accent);
+}
+
+/* Main Container */
+.wrap {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--space-md);
+}
+
+/* Official Pemkot Header (N2 Institutional Header) */
+.site-header {
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-12);
+}
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.brand-org {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent);
+  line-height: 1.25;
+}
+.brand-unit {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.25;
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.nav-link {
+  color: var(--color-ink-2);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: var(--space-sm) var(--space-12);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: var(--radius-btn);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.nav-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover { background: var(--color-paper-2); color: var(--color-ink); }
+}
+
+/* Primary & Outline Buttons */
+.btn-primary {
+  appearance: none;
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  min-height: 46px;
+  padding: 0 var(--space-20);
+  border-radius: var(--radius-btn);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  text-decoration: none;
+  transition: transform var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+}
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { opacity: 0.92; }
+}
+.btn-outline {
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+  background: transparent;
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-btn);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.btn-outline:active { transform: scale(0.97); }
+.btn-outline:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* Hero Section (Cold-Hero-First 1280x800 Fit) */
+.hero {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-2xl);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: var(--space-lg);
+  align-items: center;
+}
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.hero-title {
+  font-size: clamp(2.15rem, 3.8vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.06;
+  color: var(--color-ink);
+  max-width: 15ch;
+}
+.hero-lede {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--color-ink-2);
+  max-width: 46ch;
+  margin: 0;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  padding-top: var(--space-xs);
+}
+
+/* Live Interactive TV Wall Frame (One Live Thing - Gate 82) */
+.tv-wall-shell {
+  background: var(--color-stage);
+  color: var(--color-stage-ink);
+  border: 1px solid var(--color-stage-rule);
+  border-radius: var(--radius-outer);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+.tv-wall-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-md);
+  border-bottom: 1px solid var(--color-stage-rule);
+  background: var(--stage-header-bg);
+  color: var(--color-stage-ink);
+}
+.tv-wall-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.tv-wall-identity img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.tv-wall-title-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tv-wall-instansi {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-stage-ink);
+  line-height: 1.25;
+}
+.tv-wall-pemkot {
+  font-size: 12px;
+  color: var(--color-gold);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.tv-wall-clock {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-stage-muted);
+  white-space: nowrap;
+}
+.tv-wall-stage {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  background: var(--stage-screen-bg);
+  color: var(--color-stage-ink);
+  display: grid;
+  place-items: stretch;
+  overflow: hidden;
+}
+.stage-panel {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+.stage-panel.is-active {
+  display: grid;
+}
+.stage-photo-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.stage-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: var(--space-20) var(--space-20) var(--space-md);
+  background: linear-gradient(to top, var(--stage-scrim-bottom), var(--stage-scrim-top));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.stage-caption {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--stage-scrim-ink);
+}
+.stage-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--stage-scrim-muted);
+  font-variant-numeric: tabular-nums;
+}
+.stage-office {
+  grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  background: var(--office-bg);
+  color: var(--office-ink);
+}
+.office-sidebar {
+  background: var(--office-sidebar);
+  border-right: 1px solid var(--office-rule);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.office-doc-item {
+  padding: var(--space-sm) var(--space-12);
+  border-radius: 6px;
+  background: var(--office-card);
+  border: 1px solid var(--office-rule);
+  font-size: 12px;
+  font-weight: 600;
+}
+.office-sheet {
+  padding: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.office-sheet h2 {
+  font-size: 17px;
+  color: var(--office-ink);
+}
+.office-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.office-table th, .office-table td {
+  text-align: left;
+  padding: var(--space-sm);
+  border-bottom: 1px solid var(--office-rule);
+}
+.stage-video {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--space-20);
+  background: radial-gradient(circle at 30% 25%, var(--stage-video-glow), var(--stage-screen-bg));
+  color: var(--color-stage-ink);
+}
+.video-hud {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-stage-rule);
+  border-radius: 8px;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.video-progress {
+  height: 6px;
+  background: var(--stage-track-bg);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.video-progress-bar {
+  width: 64%;
+  height: 100%;
+  background: var(--color-gold);
+}
+.stage-url {
+  padding: var(--space-20);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  background: var(--stage-url-bg);
+  color: var(--color-stage-ink);
+}
+.url-address-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: var(--space-sm) var(--space-12);
+  background: var(--stage-url-chip);
+  border: 1px solid var(--color-stage-rule);
+  border-radius: 6px;
+  color: var(--color-stage-ink);
+  word-break: break-all;
+}
+.url-note {
+  margin: var(--space-sm) 0 0;
+  font-size: 13px;
+  color: var(--color-stage-muted);
+}
+.tv-wall-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-12) var(--space-md);
+  background: var(--stage-controls-bg);
+  color: var(--color-stage-ink);
+  border-top: 1px solid var(--color-stage-rule);
+}
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.mode-tab {
+  appearance: none;
+  border: 1px solid var(--color-stage-rule);
+  background: transparent;
+  color: var(--color-stage-muted);
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.mode-tab:active { transform: scale(0.97); }
+.mode-tab:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.mode-tab[aria-selected="true"] {
+  border-color: var(--color-gold);
+  color: var(--color-stage-ink);
+  box-shadow: inset 0 -2px 0 var(--color-gold);
+}
+
+/* Section 2: Capabilities Grid */
+.section-band {
+  padding-block: var(--space-2xl);
+  border-top: 1px solid var(--color-rule);
+}
+.section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-32);
+}
+.section-title {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-ink);
+  max-width: 26ch;
+}
+.section-desc {
+  color: var(--color-ink-2);
+  max-width: 62ch;
+  margin: 0;
+}
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.cap-card {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+  box-shadow: var(--shadow-card);
+}
+.cap-wide { grid-column: span 7; }
+.cap-narrow { grid-column: span 5; }
+.cap-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+  display: block;
+  margin-bottom: var(--space-xs);
+}
+.cap-card h3 {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.25;
+}
+.cap-card p {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-ink-2);
+  font-size: 15px;
+}
+.cap-photo {
+  border-radius: 8px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--color-rule);
+}
+.cap-poster {
+  border-radius: 8px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--color-stage);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-rule);
+}
+
+/* Section 3: Technical Format Matrix */
+.spec-table-wrap {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  overflow-x: auto;
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.spec-table th, .spec-table td {
+  text-align: left;
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--color-rule);
+}
+.spec-table th {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+.spec-table tr:last-child td { border-bottom: none; }
+
+/* Footer (Ft8 Swiss Hairline Bar) */
+.site-footer {
+  border-top: 1px solid var(--color-rule);
+  padding-block: var(--space-lg);
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+.footer-links a {
+  color: var(--color-ink-2);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .cap-wide, .cap-narrow { grid-column: span 12; }
+  .stage-office { grid-template-columns: minmax(0, 1fr); }
+  .office-sidebar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+  </style>
+</head>
+<body>
+  <div class="switcher-bar" role="region" aria-label="Pemilih Gaya Visual">
+    <span class="switcher-label">Pilih arah visual (6 gaya)</span>
+    <div class="switcher-pills">
+      <button type="button" class="sw-btn" data-set-theme="cobalt" aria-pressed="true">1. Cobalt Resmi</button>
+      <button type="button" class="sw-btn" data-set-theme="midnight" aria-pressed="false">2. Midnight TV Wall</button>
+      <button type="button" class="sw-btn" data-set-theme="studio" aria-pressed="false">3. Studio Rapat</button>
+      <button type="button" class="sw-btn" data-set-theme="blueprint" aria-pressed="false">4. Blueprint NOC</button>
+      <button type="button" class="sw-btn" data-set-theme="formwork" aria-pressed="false">5. Formwork Tegas</button>
+      <button type="button" class="sw-btn" data-set-theme="dusk" aria-pressed="false">6. Dusk Auditorium</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <div class="brand-lockup">
+        <img src="assets/logo-pemkot-surabaya.svg" alt="Lambang Pemerintah Kota Surabaya" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-org">Pemerintah Kota Surabaya</span>
+          <span class="brand-unit">Dinas Komunikasi dan Informatika</span>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="#pratinjau-tv" class="nav-link">Layar TV Wall</a>
+        <a href="#kapabilitas" class="nav-link">Dukungan Berkas</a>
+        <a href="#spesifikasi" class="nav-link">Format Teknis</a>
+        <a href="#pratinjau-tv" class="btn-outline">Mode Layar 16:9</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="pratinjau-tv" class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">Kendalikan TV Wall & Pratinjau Berkas Lintas Format</h1>
+          <p class="hero-lede">
+            Tampilkan video, gambar, dokumen Office, dan URL dalam bingkai Diskominfo Surabaya.
+          </p>
+          <a href="#spesifikasi" class="btn-primary">Lihat Dukungan Format</a>
+          <div class="hero-meta">
+            <span>Rasio: 16:9 Landscape</span>
+            <span>Target: 1920x1080 / 4K</span>
+          </div>
+        </div>
+
+        <div class="tv-wall-shell" aria-label="Simulasi Bingkai TV Wall Diskominfo Kota Surabaya">
+          <div class="tv-wall-header">
+            <div class="tv-wall-identity">
+              <img src="assets/logo-pemkot-surabaya.svg" alt="Logo Pemkot Surabaya pada Bingkai TV Wall" />
+              <div class="tv-wall-title-group">
+                <span class="tv-wall-instansi">Dinas Komunikasi dan Informatika Kota Surabaya</span>
+                <span class="tv-wall-pemkot">Pemerintah Kota Surabaya, Ruang Kendali & Pratinjau Media</span>
+              </div>
+            </div>
+            <span class="tv-wall-clock" id="live-clock">Selasa, 01 Des 2026 09:46 WIB</span>
+          </div>
+
+          <div class="tv-wall-stage">
+            <div class="stage-panel is-active" data-panel="image">
+              <div class="stage-photo-wrap">
+                <img src="assets/balai-kota-surabaya.jpg" alt="Gedung Balai Kota Pemerintah Kota Surabaya" />
+                <div class="stage-scrim">
+                  <span class="stage-caption">Balai Kota Surabaya (Pratinjau Gambar)</span>
+                  <span class="stage-sub">JPG / PNG / WebP 16:9</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-panel stage-video" data-panel="video">
+              <div class="video-hud">
+                <div>
+                  <div class="tv-wall-pemkot">Pemutar Video Resolusi Penuh</div>
+                  <div class="stage-caption">Dokumentasi Layanan Publik Kota Surabaya (MP4 H.264)</div>
+                </div>
+                <div>
+                  <div class="stage-sub">01:14 / 01:55, Audio Terkendali, Ulang Otomatis</div>
+                  <div class="video-progress"><div class="video-progress-bar"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-panel stage-office" data-panel="office">
+              <div class="office-sidebar">
+                <div class="office-doc-item">1. Paparan_SmartCity.pptx</div>
+                <div class="office-doc-item">2. Rekap_Layanan_PPID.xlsx</div>
+                <div class="office-doc-item">3. Surat_Edaran_SPBE.pdf</div>
+              </div>
+              <div class="office-sheet">
+                <h2>Pratinjau Dokumen Perkantoran di Layar Lebar</h2>
+                <table class="office-table">
+                  <thead>
+                    <tr><th>Berkas</th><th>Jenis</th><th>Status Render</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Laporan_SPBE_2026.pdf</td><td>PDF</td><td>Native Full-Page</td></tr>
+                    <tr><td>Paparan_Pimpinan.pptx</td><td>PowerPoint</td><td>Konversi Lokal</td></tr>
+                    <tr><td>Data_Jaringan_OPD.xlsx</td><td>Excel</td><td>Tabel Terbaca</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="stage-panel stage-url" data-panel="url">
+              <div class="url-address-chip">https://surabaya.go.id (atau Dashboard Pemantauan Internal OPD)</div>
+              <div>
+                <div class="stage-caption">Mode Pratinjau Tautan Web Langsung</div>
+                <p class="url-note">
+                  Menampilkan situs atau dasbor dalam bingkai resmi Diskominfo, lengkap dengan tombol buka jendela penuh jika situs tujuan memblokir frame.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tv-wall-controls">
+            <div class="mode-tabs" role="tablist" aria-label="Ganti Contoh Sumber Pratinjau">
+              <button type="button" class="mode-tab" role="tab" aria-selected="true" data-tab="image">Gambar</button>
+              <button type="button" class="mode-tab" role="tab" aria-selected="false" data-tab="video">Video</button>
+              <button type="button" class="mode-tab" role="tab" aria-selected="false" data-tab="office">Office & PDF</button>
+              <button type="button" class="mode-tab" role="tab" aria-selected="false" data-tab="url">Link URL</button>
+            </div>
+            <span class="tv-wall-clock">Pilih tab di kiri untuk uji pratinjau</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kapabilitas" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">Dirancang khusus untuk monitor rapat, lobi pelayanan, dan TV Wall</h2>
+          <p class="section-desc">
+            Operator cukup mengunggah berkas atau menempelkan tautan dari laptop, lalu monitor TV landscape menampilkan konten lengkap dengan bingkai resmi Pemerintah Kota Surabaya.
+          </p>
+        </div>
+        <div class="cap-grid">
+          <article class="cap-card cap-wide">
+            <div>
+              <h3>Video & Gambar Tanpa Terpotong</h3>
+              <p>Mendukung MP4, WebM, PNG, JPG, dan materi potret seperti poster PPID dengan penyesuaian latar rapi agar tetap proporsional di TV 16:9.</p>
+            </div>
+            <img src="assets/sample-ppid-poster.png" alt="Contoh Poster Layanan PPID Kota Surabaya" class="cap-poster" />
+          </article>
+
+          <article class="cap-card cap-narrow">
+            <div>
+              <h3>PDF, Word, Excel, PowerPoint, & Link URL</h3>
+              <p>Dokumen PDF dirender langsung di browser, sedangkan Word, Excel, dan PowerPoint dikonversi aman secara lokal agar rapat tidak bergantung internet luar.</p>
+            </div>
+            <img src="assets/balai-kota-surabaya.jpg" alt="Balai Kota Pemerintah Kota Surabaya" class="cap-photo" />
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="spesifikasi" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">Penanganan setiap jenis sumber di jaringan lokal maupun online</h2>
+        </div>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Jenis Konten</th>
+                <th>Format Didukung</th>
+                <th>Mekanisme Tampil di TV Landscape</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Video</td>
+                <td>MP4, WebM, MOV</td>
+                <td>HTML5 Player fullscreen, putar ulang, kontrol volume & bisu</td>
+              </tr>
+              <tr>
+                <td>Gambar</td>
+                <td>PNG, JPG, WebP, SVG</td>
+                <td>Pilihan pas layar (Contain) atau isi penuh (Cover) + slide otomatis</td>
+              </tr>
+              <tr>
+                <td>Office & PDF</td>
+                <td>PDF, DOCX, XLSX, PPTX</td>
+                <td>PDF native; DOCX, XLSX, dan PPTX diproses aman di mesin lokal tanpa bocor ke pihak ketiga</td>
+              </tr>
+              <tr>
+                <td>Link URL</td>
+                <td>HTTP / HTTPS Internal & Publik</td>
+                <td>Iframe di dalam bingkai Diskominfo + fallback tombol buka jendela penuh jika diblokir X-Frame-Options</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media</span>
+      <div class="footer-links">
+        <a href="#pratinjau-tv">Layar TV Wall</a>
+        <a href="#kapabilitas">Dukungan Berkas</a>
+        <a href="#pratinjau-tv">Kembali ke Atas ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var themeBtns = document.querySelectorAll('[data-set-theme]');
+      themeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var t = btn.getAttribute('data-set-theme');
+          html.setAttribute('data-theme', t);
+          themeBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      var tabs = document.querySelectorAll('[data-tab]');
+      var panels = document.querySelectorAll('[data-panel]');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-tab');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          });
+          panels.forEach(function (p) {
+            p.classList.toggle('is-active', p.getAttribute('data-panel') === target);
+          });
+        });
+      });
+
+      var clockEl = document.getElementById('live-clock');
+      if (clockEl) {
+        setInterval(function () {
+          var now = new Date();
+          var hh = String(now.getHours()).padStart(2, '0');
+          var mm = String(now.getMinutes()).padStart(2, '0');
+          var ss = String(now.getSeconds()).padStart(2, '0');
+          clockEl.textContent = 'Live TV Wall ' + hh + ':' + mm + ':' + ss + ' WIB';
+        }, 1000);
+      }
+    })();
+  </script>
+</body>
+</html>
