@@ -78,9 +78,9 @@ export const DEFAULT_SETTINGS: WallSettings = {
   transitionDurationMs: 500,
   orgTitle: "Dinas Komunikasi dan Informatika Kota Surabaya",
   orgSubtitle: "Pemerintah Kota Surabaya",
-  panelHeading: "Ruang Kendali TV Wall & Pratinjau Berkas",
+  panelHeading: "Panel Kendali & Editor Konten TV Wall",
   panelSubheading:
-    "Pilih video, gambar, dokumen Office, atau tautan URL untuk ditayangkan ke monitor TV landscape.",
+    "Unggah video, gambar, dokumen Office, tautan YouTube/web, atur ukuran header, serta mode Still atau Slide Show untuk layar TV landscape.",
   footerText:
     "Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media",
   hasCustomLogo: false,

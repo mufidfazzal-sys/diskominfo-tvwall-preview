@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Check,
   Lock,
+  Maximize2,
   Monitor,
   RotateCcw,
   Save,
@@ -309,11 +310,11 @@ export default function AdminContentPage() {
 
           <div className="mt-4 flex items-center justify-between gap-3">
             <Link
-              href="/panel"
+              href="/"
               className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-ink-2)] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
-              Kembali
+              Layar TV Wall
             </Link>
             <button
               type="submit"
@@ -328,6 +329,14 @@ export default function AdminContentPage() {
     );
   }
 
+  const openTvWallWindow = () => {
+    window.open(
+      "/",
+      "diskominfo-tv-wall",
+      "popup=yes,width=1280,height=720"
+    );
+  };
+
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--color-paper)] text-[var(--color-ink)]">
       <header className="border-b border-[var(--color-rule)] bg-[var(--color-paper)]">
@@ -340,7 +349,7 @@ export default function AdminContentPage() {
             />
             <div className="flex min-w-0 flex-col">
               <span className="text-xs font-semibold text-[var(--color-accent)]">
-                Admin Pengelola Konten
+                Panel Kendali & Editor Konten
               </span>
               <span className="truncate text-base font-bold text-[var(--color-ink)] sm:text-lg">
                 {state.settings.orgTitle}
@@ -358,19 +367,20 @@ export default function AdminContentPage() {
               Kunci
             </button>
             <Link
-              href="/panel"
+              href="/"
               className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-paper-3)]"
             >
-              <ArrowLeft className="h-4 w-4" />
-              Ruang Kendali
+              <Monitor className="h-4 w-4" />
+              Tab TV Wall
             </Link>
-            <Link
-              href="/"
+            <button
+              type="button"
+              onClick={openTvWallWindow}
               className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-accent-ink)] transition-transform active:scale-[0.97]"
             >
-              <Monitor className="h-4 w-4" />
-              Lihat Layar TV Wall
-            </Link>
+              <Maximize2 className="h-4 w-4" />
+              Buka Jendela TV Wall (HDMI)
+            </button>
           </div>
         </div>
       </header>
@@ -379,10 +389,10 @@ export default function AdminContentPage() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
-              Editor Konten, Pratinjau Berkas, & Mode Slide Show
+              {state.settings.panelHeading}
             </h1>
             <p className="mt-1 text-sm text-[var(--color-ink-2)]">
-              Edit identitas header, pratinjau berkas langsung di layar 16:9, serta atur mode Still, Slide Show, dan efek transisi TV Wall.
+              {state.settings.panelSubheading}
             </p>
           </div>
           {saveMessage && (
@@ -621,12 +631,12 @@ export default function AdminContentPage() {
 
             <section className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5">
               <h2 className="text-base font-bold text-[var(--color-ink)]">
-                Teks Ruang Kendali & Keamanan Lokal
+                Teks Halaman Admin & Keamanan Lokal
               </h2>
               <div className="mt-4 space-y-3">
                 <div>
                   <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                    Judul Halaman Ruang Kendali (/panel)
+                    Judul Halaman Admin
                   </label>
                   <input
                     type="text"
@@ -640,7 +650,7 @@ export default function AdminContentPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                    Deskripsi Singkat Ruang Kendali
+                    Deskripsi Singkat Halaman Admin
                   </label>
                   <textarea
                     rows={2}
@@ -737,10 +747,10 @@ export default function AdminContentPage() {
         <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-8">
           <span>{state.settings.footerText}</span>
           <Link
-            href="/panel"
+            href="/"
             className="font-semibold text-[var(--color-ink-2)] hover:underline"
           >
-            Kembali ke Ruang Kendali
+            Lihat Layar TV Wall
           </Link>
         </div>
       </footer>

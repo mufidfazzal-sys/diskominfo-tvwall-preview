@@ -59,6 +59,7 @@ export function AdminPlaylistManager({
   const [urlInput, setUrlInput] = useState<string>("");
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -250,15 +251,29 @@ export function AdminPlaylistManager({
         </div>
       </div>
 
-      {/* Tambah Berkas & URL Langsung di Admin */}
-      <div className="border-b border-[var(--color-rule)] py-4">
+      {/* Tambah Berkas (Drag & Drop) & URL Langsung di Admin */}
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+          void handleFilesSelected(e.dataTransfer.files);
+        }}
+        className={`border-b border-[var(--color-rule)] py-4 transition-colors ${
+          isDragging ? "rounded-lg bg-[var(--color-accent-wash)] px-3" : ""
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">
-              Tambah Berkas atau Tautan Baru ({items.length})
+              Unggah atau Tarik Berkas & Tautan Baru ({items.length})
             </h3>
             <p className="text-xs text-[var(--color-muted)]">
-              MP4, WebM, PNG, JPG, PDF, DOCX, XLSX, PPTX, atau Link URL.
+              Tarik & lepas file ke sini — MP4, WebM, PNG, JPG, PDF, DOCX, XLSX, PPTX, atau Link URL.
             </p>
           </div>
           <div>

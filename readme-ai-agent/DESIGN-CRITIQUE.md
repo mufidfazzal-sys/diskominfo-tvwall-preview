@@ -35,3 +35,7 @@
 ## 8. Vision QA Pengaturan Ukuran Header & Password Admin (`v7`)
 - **Uji Lock `/admin` (`qa-admin-lock.webp`):** Halaman `/admin` terkunci sebelum hidrasi selesai (`hasFormControls: 0`), terbuka dengan password `"maszen"`, dilengkapi tombol `Kunci` dan ubah password (`4–24` karakter).
 - **Uji Ukuran Header (`qa-home-large-ok.webp`, `qa-home-compact-ok.webp`):** `Besar` = `headerHeight: 101px` (`logo: 56px`), `Sedang` = `73px` (`40px`), `Kecil` = `48px` (`28px`), `overflow: false`.
+
+## 9. Vision QA Penyatuan Ruang Kendali ke `/admin` (`v8`)
+- **Build & Rute (`next build`):** Hanya `/`, `/admin`, `/wall` (`6/6` static pages; `/panel` terhapus bersih).
+- **Inspeksi Visual (`qa-admin-unified.webp`):** Header `/admin` menampilkan `Kunci`, `Tab TV Wall`, & `Buka Jendela TV Wall (HDMI)`; pratinjau punya tombol `Fullscreen`, `Tes Transisi`, & `Panduan 2 Layar`, `links: ["/", "/"]`, `overflow: false`, `imgsOk: true`.

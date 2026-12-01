@@ -10,3 +10,4 @@
 - [x] Verifikasi `next build`, Vision QA interaktif (`/admin/` & `/`), & Git restore point `restore-verified-v4`
 - [x] Tambah konverter otomatis embed URL (YouTube `watch`/`youtu.be`/`shorts`/`live`/`playlist`, Vimeo, Google Drive/Docs/Sheets/Slides, media langsung) & kontrol `Bisukan (Autoplay)`
 - [x] Tambah pengaturan ukuran header (`compact` / `normal` / `large`) di `/admin` & kunci default akses `/admin` dengan password `"maszen"`
+- [x] Hapus rute `/panel` dan gabungkan seluruh kendali (`Buka Jendela TV Wall (HDMI)`, `Fullscreen`, drag-drop berkas, Panduan 2 Layar) ke dalam satu halaman `/admin`

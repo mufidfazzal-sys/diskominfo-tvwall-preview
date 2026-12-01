@@ -155,7 +155,7 @@ export function MediaStageRenderer({
   if (!item) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-[var(--stage-bg)] p-6 text-center text-sm text-[var(--stage-muted)]">
-        Belum ada sumber aktif. Pilih berkas atau masukkan Link URL di Ruang Kendali.
+        Belum ada sumber aktif. Pilih berkas atau masukkan Link URL di halaman Admin (/admin).
       </div>
     );
   }

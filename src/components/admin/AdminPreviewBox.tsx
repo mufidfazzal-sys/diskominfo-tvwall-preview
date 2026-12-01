@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Maximize2,
   Monitor,
   Play,
   Sparkles,
@@ -39,6 +41,7 @@ export function AdminPreviewBox({
   onReplayTransition,
   onPushToWall,
 }: AdminPreviewBoxProps) {
+  const previewWrapRef = useRef<HTMLDivElement>(null);
   const enabledItems = items.filter((it) => it.enabled !== false);
   const currentIdx = previewItem
     ? items.findIndex((it) => it.id === previewItem.id)
@@ -49,6 +52,16 @@ export function AdminPreviewBox({
     const base = currentIdx >= 0 ? currentIdx : 0;
     const nextIdx = (base + dir + items.length) % items.length;
     onSelectPreview(items[nextIdx].id);
+  };
+
+  const handlePreviewFullscreen = async () => {
+    const el = previewWrapRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      await el.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
   };
 
   const isLiveOnWall = previewItem?.id === liveActiveId;
@@ -98,6 +111,14 @@ export function AdminPreviewBox({
             <Sparkles className="h-3.5 w-3.5 text-[var(--color-accent)]" />
             Tes Transisi
           </button>
+          <button
+            type="button"
+            onClick={() => void handlePreviewFullscreen()}
+            className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-rule)] bg-[var(--color-paper)] px-3.5 text-xs font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.97] hover:bg-[var(--color-paper-3)]"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+            Fullscreen
+          </button>
           {previewItem && (
             <button
               type="button"
@@ -124,7 +145,7 @@ export function AdminPreviewBox({
         </div>
       </div>
 
-      <div className="mt-4 w-full">
+      <div ref={previewWrapRef} className="mt-4 w-full">
         <WallFrameShell
           activeItem={previewItem}
           settings={settings}
@@ -143,6 +164,13 @@ export function AdminPreviewBox({
           </span>
         </div>
       )}
+
+      <div className="mt-3 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] p-3 text-xs leading-relaxed text-[var(--color-ink-2)]">
+        <strong className="text-[var(--color-ink)]">
+          Panduan 2 Layar (Laptop + Monitor TV HDMI Extend):
+        </strong>{" "}
+        Klik <strong>Buka Jendela TV Wall (HDMI)</strong> di kanan atas, geser jendela ke layar TV landscape, lalu tekan <strong>F11</strong>. Semua unggahan dan perubahan di halaman ini langsung sinkron ke layar utama (/).
+      </div>
     </section>
   );
 }
