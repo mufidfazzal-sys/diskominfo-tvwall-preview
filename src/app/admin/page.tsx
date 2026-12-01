@@ -541,6 +541,40 @@ export default function AdminContentPage() {
                       className="h-4 w-4 accent-[var(--color-accent)]"
                     />
                   </label>
+                  <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-xs font-semibold text-[var(--color-ink)]">
+                    <span>Putar Ulang Video</span>
+                    <input
+                      type="checkbox"
+                      checked={state.settings.videoLoop}
+                      onChange={(e) =>
+                        setState((p) => ({
+                          ...p,
+                          settings: {
+                            ...p.settings,
+                            videoLoop: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="h-4 w-4 accent-[var(--color-accent)]"
+                    />
+                  </label>
+                  <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-xs font-semibold text-[var(--color-ink)]">
+                    <span>Bisukan (Autoplay YouTube)</span>
+                    <input
+                      type="checkbox"
+                      checked={state.settings.videoMuted}
+                      onChange={(e) =>
+                        setState((p) => ({
+                          ...p,
+                          settings: {
+                            ...p.settings,
+                            videoMuted: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="h-4 w-4 accent-[var(--color-accent)]"
+                    />
+                  </label>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

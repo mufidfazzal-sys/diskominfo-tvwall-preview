@@ -28,3 +28,6 @@
 
 ## 6. Vision QA Penghapusan Nama File di Header TV Wall (`v5`)
 - **Inspeksi Visual (`qa-home-no-filename.webp`):** Header TV Wall `/` bersih hanya menampilkan logo bermotion, nama instansi, dan jam WIB (`hasFilenamePill: false`, `buttonsAndLinks: 0`, `overflow: false`, `imgsOk: true`).
+
+## 7. Vision QA Auto-Embed Link URL & YouTube (`v6`)
+- **Uji Live Chrome (`qa-admin-youtube.webp`, `qa-home-youtube.webp`):** Input `https://www.youtube.com/watch?v=aqz-KE-bpKQ` otomatis berubah menjadi `https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=1&rel=0&modestbranding=1&playsinline=1&mute=1&loop=1&playlist=aqz-KE-bpKQ`, berlabel `YouTube Embed` di `/admin`, dan langsung autoplay layar penuh di `/`.

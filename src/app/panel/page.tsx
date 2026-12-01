@@ -351,7 +351,7 @@ export default function ControlPanelPage() {
                       setUrlInput(e.target.value);
                       if (urlError) setUrlError(null);
                     }}
-                    placeholder="https://surabaya.go.id"
+                    placeholder="https://www.youtube.com/watch?v=... atau https://..."
                     className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-base text-[var(--color-ink)] sm:text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
                   />
                   <button
@@ -362,6 +362,9 @@ export default function ControlPanelPage() {
                     Tambah URL
                   </button>
                 </div>
+                <p className="text-xs text-[var(--color-muted)]">
+                  Link YouTube, Vimeo, Google Drive/Slides, & media langsung otomatis ter-embed.
+                </p>
                 <div className="min-h-[1lh]">
                   {urlError && (
                     <p className="text-xs font-medium text-[var(--color-danger)]">
@@ -463,6 +466,18 @@ export default function ControlPanelPage() {
                     checked={state.settings.videoLoop}
                     onChange={(e) =>
                       void handleSettingChange({ videoLoop: e.target.checked })
+                    }
+                    className="h-4 w-4 accent-[var(--color-accent)]"
+                  />
+                </label>
+
+                <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm font-medium">
+                  <span>Bisukan (Autoplay)</span>
+                  <input
+                    type="checkbox"
+                    checked={state.settings.videoMuted}
+                    onChange={(e) =>
+                      void handleSettingChange({ videoMuted: e.target.checked })
                     }
                     className="h-4 w-4 accent-[var(--color-accent)]"
                   />

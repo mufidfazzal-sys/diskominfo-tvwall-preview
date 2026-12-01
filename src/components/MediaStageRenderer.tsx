@@ -16,6 +16,7 @@ import {
   parseDocxHtml,
   parsePptxSlides,
   parseXlsxSheets,
+  resolveUrlPresentation,
   type PptxSlideData,
   type SheetData,
 } from "@/lib/officeParsers";
@@ -471,6 +472,11 @@ export function MediaStageRenderer({
   }
 
   if (item.kind === "url" && item.url) {
+    const resolved = resolveUrlPresentation(item.url, {
+      loop: settings.videoLoop,
+      muted: settings.videoMuted,
+    });
+
     return (
       <div
         key={stageKey}
@@ -479,6 +485,9 @@ export function MediaStageRenderer({
       >
         {!cleanDisplay && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--stage-rule)] bg-[var(--stage-header)] px-4 py-2 text-xs text-[var(--stage-ink)]">
+            <span className="shrink-0 rounded-full border border-[var(--stage-rule)] bg-[var(--stage-surface)] px-2.5 py-0.5 font-semibold text-[var(--stage-accent)]">
+              {resolved.providerLabel}
+            </span>
             <span className="font-mono-num min-w-0 flex-1 truncate text-[var(--stage-muted)]">
               {item.url}
             </span>
@@ -489,16 +498,43 @@ export function MediaStageRenderer({
               className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--stage-rule)] bg-[var(--stage-surface)] px-3 font-semibold text-[var(--stage-ink)] transition-transform active:scale-[0.97]"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              Buka Tab Penuh (Jika Diblokir Frame)
+              Buka Tab Penuh
             </a>
           </div>
         )}
-        <iframe
-          src={item.url}
-          title={item.name}
-          referrerPolicy="no-referrer-when-downgrade"
-          className="h-full w-full flex-1 border-0 bg-white"
-        />
+
+        {resolved.mode === "image" ? (
+          <div className="relative flex h-full w-full flex-1 items-center justify-center overflow-hidden bg-[var(--stage-bg)]">
+            <img
+              src={resolved.src}
+              alt={item.name}
+              className={`h-full w-full ${fitClass}`}
+            />
+          </div>
+        ) : resolved.mode === "video" ? (
+          <div className="relative flex h-full w-full flex-1 items-center justify-center overflow-hidden bg-[var(--stage-bg)]">
+            <video
+              key={`${resolved.src}-${settings.videoLoop}-${settings.videoMuted}-${cleanDisplay}`}
+              src={resolved.src}
+              controls={!cleanDisplay}
+              autoPlay
+              playsInline
+              loop={settings.videoLoop}
+              muted={settings.videoMuted}
+              className={`h-full w-full ${fitClass}`}
+            />
+          </div>
+        ) : (
+          <iframe
+            key={resolved.src}
+            src={resolved.src}
+            title={item.name}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            className="h-full w-full flex-1 border-0 bg-white"
+          />
+        )}
       </div>
     );
   }

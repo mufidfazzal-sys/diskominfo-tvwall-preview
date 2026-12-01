@@ -38,6 +38,174 @@ export const UrlInputSchema = z
     { message: "URL wajib diawali http:// atau https://" }
   );
 
+export interface ResolvedUrlTarget {
+  mode: "iframe" | "image" | "video";
+  src: string;
+  providerLabel: string;
+  isAutoEmbed: boolean;
+}
+
+function extractYouTubeId(url: URL): { videoId?: string; listId?: string; start?: string } {
+  const host = url.hostname.replace(/^www\./i, "").toLowerCase();
+  const startRaw = url.searchParams.get("t") || url.searchParams.get("start") || "";
+  const start = startRaw.replace(/s$/i, "").match(/^\d+$/)?.[0];
+  const listId = url.searchParams.get("list") || undefined;
+
+  if (host === "youtu.be") {
+    const id = url.pathname.split("/").filter(Boolean)[0];
+    return { videoId: id, listId, start };
+  }
+
+  if (
+    host === "youtube.com" ||
+    host === "m.youtube.com" ||
+    host === "music.youtube.com" ||
+    host === "youtube-nocookie.com"
+  ) {
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (url.pathname === "/watch") {
+      return { videoId: url.searchParams.get("v") || undefined, listId, start };
+    }
+    if (parts[0] === "embed" || parts[0] === "shorts" || parts[0] === "live") {
+      return { videoId: parts[1], listId, start };
+    }
+    if (parts[0] === "playlist" && listId) {
+      return { listId };
+    }
+  }
+  return {};
+}
+
+export function resolveUrlPresentation(
+  rawUrl: string,
+  opts?: { loop?: boolean; muted?: boolean }
+): ResolvedUrlTarget {
+  try {
+    const u = new URL(rawUrl);
+    const pathLower = u.pathname.toLowerCase();
+
+    if (/\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(pathLower)) {
+      return {
+        mode: "image",
+        src: rawUrl,
+        providerLabel: "Tautan Gambar Langsung",
+        isAutoEmbed: true,
+      };
+    }
+
+    if (/\.(mp4|webm|mov|m4v)$/i.test(pathLower)) {
+      return {
+        mode: "video",
+        src: rawUrl,
+        providerLabel: "Tautan Video Langsung",
+        isAutoEmbed: true,
+      };
+    }
+
+    const yt = extractYouTubeId(u);
+    if (yt.videoId || yt.listId) {
+      const params = new URLSearchParams({
+        autoplay: "1",
+        rel: "0",
+        modestbranding: "1",
+        playsinline: "1",
+        mute: opts?.muted ? "1" : "0",
+      });
+      if (yt.start) params.set("start", yt.start);
+      if (yt.videoId) {
+        if (opts?.loop) {
+          params.set("loop", "1");
+          params.set("playlist", yt.videoId);
+        }
+        return {
+          mode: "iframe",
+          src: `https://www.youtube.com/embed/${encodeURIComponent(yt.videoId)}?${params.toString()}`,
+          providerLabel: "YouTube Embed",
+          isAutoEmbed: true,
+        };
+      }
+      if (yt.listId) {
+        params.set("list", yt.listId);
+        if (opts?.loop) params.set("loop", "1");
+        return {
+          mode: "iframe",
+          src: `https://www.youtube.com/embed/videoseries?${params.toString()}`,
+          providerLabel: "YouTube Playlist Embed",
+          isAutoEmbed: true,
+        };
+      }
+    }
+
+    const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
+      const vimeoId = u.pathname.split("/").filter(Boolean).pop();
+      if (vimeoId && /^\d+$/.test(vimeoId)) {
+        const vp = new URLSearchParams({
+          autoplay: "1",
+          muted: opts?.muted ? "1" : "0",
+          loop: opts?.loop ? "1" : "0",
+        });
+        return {
+          mode: "iframe",
+          src: `https://player.vimeo.com/video/${vimeoId}?${vp.toString()}`,
+          providerLabel: "Vimeo Embed",
+          isAutoEmbed: true,
+        };
+      }
+    }
+
+    if (host === "drive.google.com") {
+      const m = u.pathname.match(/\/file\/d\/([^/]+)/);
+      if (m?.[1]) {
+        return {
+          mode: "iframe",
+          src: `https://drive.google.com/file/d/${m[1]}/preview`,
+          providerLabel: "Google Drive Preview",
+          isAutoEmbed: true,
+        };
+      }
+    }
+
+    if (host === "docs.google.com") {
+      const pres = u.pathname.match(/\/presentation\/d\/([^/]+)/);
+      if (pres?.[1]) {
+        return {
+          mode: "iframe",
+          src: `https://docs.google.com/presentation/d/${pres[1]}/embed?start=true&loop=true&delayms=5000`,
+          providerLabel: "Google Slides Embed",
+          isAutoEmbed: true,
+        };
+      }
+      const doc = u.pathname.match(/\/(document|spreadsheets)\/d\/([^/]+)/);
+      if (doc?.[1] && doc?.[2]) {
+        return {
+          mode: "iframe",
+          src: `https://docs.google.com/${doc[1]}/d/${doc[2]}/preview`,
+          providerLabel:
+            doc[1] === "spreadsheets"
+              ? "Google Sheets Preview"
+              : "Google Docs Preview",
+          isAutoEmbed: true,
+        };
+      }
+    }
+
+    return {
+      mode: "iframe",
+      src: rawUrl,
+      providerLabel: "Situs Web Eksternal",
+      isAutoEmbed: false,
+    };
+  } catch {
+    return {
+      mode: "iframe",
+      src: rawUrl,
+      providerLabel: "Situs Web Eksternal",
+      isAutoEmbed: false,
+    };
+  }
+}
+
 export function detectMediaKind(file: File): MediaKind | null {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (ext && ext in ALLOWED_EXTENSIONS) {

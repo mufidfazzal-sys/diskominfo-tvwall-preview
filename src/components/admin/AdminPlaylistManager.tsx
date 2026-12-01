@@ -12,7 +12,11 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { detectMediaKind, UrlInputSchema } from "@/lib/officeParsers";
+import {
+  detectMediaKind,
+  resolveUrlPresentation,
+  UrlInputSchema,
+} from "@/lib/officeParsers";
 import type {
   DisplayMode,
   TransitionEffect,
@@ -292,7 +296,7 @@ export function AdminPlaylistManager({
               setUrlInput(e.target.value);
               if (urlError) setUrlError(null);
             }}
-            placeholder="https://surabaya.go.id"
+            placeholder="https://www.youtube.com/watch?v=... atau https://..."
             className="min-h-[44px] rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)] sm:col-span-5"
           />
           <button
@@ -304,6 +308,9 @@ export function AdminPlaylistManager({
             Tambah URL
           </button>
         </div>
+        <p className="mt-2 text-xs text-[var(--color-muted)]">
+          Mendukung konversi otomatis link YouTube (watch, youtu.be, shorts, live), Vimeo, Google Drive/Docs/Slides, tautan gambar/video langsung, dan situs web yang mengizinkan embed.
+        </p>
 
         {(uploadStatus || urlError) && (
           <p
@@ -415,7 +422,9 @@ export function AdminPlaylistManager({
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pl-8">
                 <span className="font-mono-num text-xs text-[var(--color-muted)]">
-                  {getKindLabel(item.kind)} ({formatBytes(item.sizeBytes)})
+                  {item.kind === "url" && item.url
+                    ? `${resolveUrlPresentation(item.url).providerLabel}`
+                    : `${getKindLabel(item.kind)} (${formatBytes(item.sizeBytes)})`}
                   {!isEnabled ? " — Disembunyikan dari TV Wall" : ""}
                 </span>
 

@@ -66,7 +66,7 @@ export const DEFAULT_SETTINGS: WallSettings = {
   tickerText: "",
   tickerLabel: "Informasi Pemkot",
   videoLoop: true,
-  videoMuted: false,
+  videoMuted: true,
   officeZoom: 100,
   pptxAutoAdvanceSec: 0,
   displayMode: "still",
