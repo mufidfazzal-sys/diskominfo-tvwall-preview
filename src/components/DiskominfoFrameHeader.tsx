@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useOrgLogo } from "@/hooks/useOrgLogo";
-import type { WallItem, WallSettings } from "@/lib/types";
-import { getKindLabel } from "@/lib/wallStore";
+import type { WallSettings } from "@/lib/types";
 
 interface DiskominfoFrameHeaderProps {
-  activeItem: WallItem | null;
   settings: WallSettings;
   compact?: boolean;
 }
@@ -18,7 +16,6 @@ const PRESET_HEADER_CLASSES: Record<WallSettings["wallAccentPreset"], string> = 
 };
 
 export function DiskominfoFrameHeader({
-  activeItem,
   settings,
   compact = false,
 }: DiskominfoFrameHeaderProps) {
@@ -88,33 +85,20 @@ export function DiskominfoFrameHeader({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-4">
-        {!compact && activeItem && (
-          <div className="hidden items-center gap-2 rounded-full border border-[var(--stage-rule)] bg-[var(--stage-surface)] px-3 py-1 sm:flex">
-            <span className="text-xs font-semibold text-[var(--stage-accent)]">
-              {getKindLabel(activeItem.kind)}
-            </span>
-            <span className="max-w-[24ch] truncate text-xs text-[var(--stage-ink)]">
-              {activeItem.name}
-            </span>
-          </div>
-        )}
-
-        {settings.showClock && (
-          <div className="flex flex-col items-end text-right">
-            <span
-              className={`font-mono-num font-semibold leading-tight text-[var(--stage-ink)] ${
-                compact ? "text-xs" : "text-sm"
-              }`}
-            >
-              {clockLabel}
-            </span>
-            <span className="text-[11px] leading-tight text-[var(--stage-muted)]">
-              {dateLabel}
-            </span>
-          </div>
-        )}
-      </div>
+      {settings.showClock && (
+        <div className="flex shrink-0 flex-col items-end text-right">
+          <span
+            className={`font-mono-num font-semibold leading-tight text-[var(--stage-ink)] ${
+              compact ? "text-xs" : "text-sm"
+            }`}
+          >
+            {clockLabel}
+          </span>
+          <span className="text-[11px] leading-tight text-[var(--stage-muted)]">
+            {dateLabel}
+          </span>
+        </div>
+      )}
     </header>
   );
 }

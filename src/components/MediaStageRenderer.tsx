@@ -164,7 +164,9 @@ export function MediaStageRenderer({
       <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--stage-bg)] p-6 text-[var(--stage-ink)]">
         <Loader2 className="h-7 w-7 animate-spin text-[var(--stage-accent)]" />
         <p className="text-sm text-[var(--stage-muted)]">
-          Memproses pratinjau {item.name}...
+          {cleanDisplay
+            ? "Memuat tampilan..."
+            : `Memproses pratinjau ${item.name}...`}
         </p>
       </div>
     );

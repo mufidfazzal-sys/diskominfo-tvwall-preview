@@ -33,7 +33,6 @@ export function WallFrameShell({
     >
       {settings.showHeader && (
         <DiskominfoFrameHeader
-          activeItem={activeItem}
           settings={settings}
           compact={compact}
         />
