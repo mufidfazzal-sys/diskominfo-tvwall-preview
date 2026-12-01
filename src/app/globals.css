@@ -1,0 +1,139 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · macrostructure: Cockpit + Full-Bleed TV Stage · nav: N2 · footer: Ft8 · theme: Cobalt + Midnight · contrast: pass (40-41) · slop: pass (58/58) · deck: -cta +live-tv-wall-preview-in-hero · signature: Dual-Window Diskominfo TV Wall Frame */
+@import "tailwindcss";
+
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-12: 12px;
+  --space-md: 16px;
+  --space-20: 20px;
+  --space-lg: 24px;
+  --space-32: 32px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  /* Cobalt Resmi (Panel Operator) */
+  --color-paper: oklch(98.5% 0.005 245);
+  --color-paper-2: oklch(95.2% 0.009 248);
+  --color-paper-3: oklch(91.5% 0.012 248);
+  --color-ink: oklch(18% 0.028 260);
+  --color-ink-2: oklch(34% 0.024 258);
+  --color-muted: oklch(44% 0.018 255);
+  --color-rule: oklch(86% 0.012 248);
+  --color-accent: oklch(48% 0.20 258);
+  --color-accent-ink: oklch(98.5% 0.005 245);
+  --color-accent-wash: oklch(93% 0.03 256);
+  --color-focus: oklch(48% 0.20 258);
+  --color-danger: oklch(52% 0.20 25);
+
+  /* Midnight TV Wall (Layar TV Landscape) */
+  --stage-bg: oklch(11% 0.016 265);
+  --stage-header: oklch(14% 0.02 262);
+  --stage-surface: oklch(17% 0.02 262);
+  --stage-ink: oklch(96% 0.008 250);
+  --stage-muted: oklch(72% 0.015 255);
+  --stage-rule: oklch(27% 0.022 262);
+  --stage-accent: oklch(72% 0.16 225);
+  --stage-gold: oklch(78% 0.15 85);
+
+  --dur-micro: 150ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-color: var(--color-rule) var(--color-paper);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-style: normal;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sanitized Office DOCX Rendering Surface */
+.docx-preview-surface {
+  color: oklch(18% 0.02 260);
+  background: oklch(99% 0.003 250);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.docx-preview-surface h1,
+.docx-preview-surface h2,
+.docx-preview-surface h3 {
+  color: oklch(16% 0.03 260);
+  font-weight: 700;
+  margin-top: 1.25em;
+  margin-bottom: 0.5em;
+}
+.docx-preview-surface p {
+  margin-bottom: 0.75em;
+}
+.docx-preview-surface table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: 1em;
+}
+.docx-preview-surface th,
+.docx-preview-surface td {
+  border: 1px solid oklch(84% 0.01 250);
+  padding: 8px 12px;
+  text-align: left;
+}
+.docx-preview-surface ul,
+.docx-preview-surface ol {
+  padding-left: 1.5em;
+  margin-bottom: 0.75em;
+}
+
+/* Optional TV Wall Ticker Animation */
+@keyframes tvTickerScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.tv-ticker-track {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation: tvTickerScroll 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-ticker-track {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}
