@@ -42,3 +42,6 @@
 
 ## 10. Vision QA Parameter Lengkap Teks Berjalan (`v9`)
 - **Uji Live Chrome (`qa-admin-ticker.webp`, `qa-home-ticker.webp`):** Pengaturan `Kecepatan 10 dtk`, `Jalan ke Kanan` (`tvTickerScrollRight`), `Besar`, & tema `Kuning Emas Kontras Tinggi` (`gold-alert`) langsung tampil rapi di `/` dengan `overflow: false` dan `tickerDur: "10s"`.
+
+## 11. Vision QA 5 Template & Custom Frame Overlay PNG/MOV (`v10`)
+- **Uji Live Chrome (`qa-admin-templates.webp`, `qa-home-template-frame.webp`):** Template `Komando Siku` + upload frame PNG transparan (`frame-uji.png`) langsung melapisi `/` (`hasCustomOverlayImg: true`, `hasCornerBrackets: 2`, `overflow: false`).

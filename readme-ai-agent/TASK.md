@@ -12,3 +12,4 @@
 - [x] Tambah pengaturan ukuran header (`compact` / `normal` / `large`) di `/admin` & kunci default akses `/admin` dengan password `"maszen"`
 - [x] Hapus rute `/panel` dan gabungkan seluruh kendali (`Buka Jendela TV Wall (HDMI)`, `Fullscreen`, drag-drop berkas, Panduan 2 Layar) ke dalam satu halaman `/admin`
 - [x] Tambah parameter lengkap teks berjalan di `/admin`: aktifkan bar, kecepatan (`10s–60s` / statis), durasi tayang (`0–300 dtk`), arah (`left`/`right`), ukuran (`sm`/`md`/`lg`), label kiri, & 4 tema warna
+- [x] Tambah 5 template tampilan (`Standar Resmi`, `Komando Siku`, `Auditorium Emas`, `Studio Inset`, `Header Melayang`) & upload custom frame overlay (`PNG` / `WebP` / `SVG` / `MOV` / `WebM` + opsi `Fill`/`Contain`/`Cover`, `Blend Screen`, & `Opasitas`)

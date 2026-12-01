@@ -17,6 +17,19 @@ export type TickerSizePreset = "sm" | "md" | "lg";
 
 export type TickerThemePreset = "dark" | "pemkot-blue" | "gold-alert" | "crimson-urgent";
 
+export type WallTemplatePreset =
+  | "official-frame"
+  | "command-center"
+  | "auditorium-gold"
+  | "studio-inset"
+  | "kiosk-overlay";
+
+export type CustomFrameKind = "image" | "video";
+
+export type CustomFrameFit = "fill" | "contain" | "cover";
+
+export type CustomFrameBlend = "normal" | "screen";
+
 export type DisplayMode = "still" | "slideshow";
 
 export type TransitionEffect = "none" | "fade" | "slide" | "zoom" | "reveal";
@@ -63,6 +76,12 @@ export interface WallSettings {
   hasCustomLogo: boolean;
   wallAccentPreset: WallAccentPreset;
   headerSize: HeaderSizePreset;
+  wallTemplate: WallTemplatePreset;
+  hasCustomFrame: boolean;
+  customFrameKind: CustomFrameKind;
+  customFrameFit: CustomFrameFit;
+  customFrameBlend: CustomFrameBlend;
+  customFrameOpacity: number;
   adminPin: string;
 }
 
@@ -74,6 +93,8 @@ export interface WallState {
 }
 
 export const CUSTOM_LOGO_ID = "custom-org-logo";
+
+export const CUSTOM_FRAME_ID = "custom-wall-frame";
 
 export const DEFAULT_SETTINGS: WallSettings = {
   fitMode: "contain",
@@ -106,6 +127,12 @@ export const DEFAULT_SETTINGS: WallSettings = {
   hasCustomLogo: false,
   wallAccentPreset: "midnight",
   headerSize: "normal",
+  wallTemplate: "official-frame",
+  hasCustomFrame: false,
+  customFrameKind: "image",
+  customFrameFit: "fill",
+  customFrameBlend: "normal",
+  customFrameOpacity: 100,
   adminPin: "maszen",
 };
 

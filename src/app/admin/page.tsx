@@ -14,17 +14,21 @@ import {
 } from "lucide-react";
 import { AdminPlaylistManager } from "@/components/admin/AdminPlaylistManager";
 import { AdminPreviewBox } from "@/components/admin/AdminPreviewBox";
+import { AdminTemplateFrameSettings } from "@/components/admin/AdminTemplateFrameSettings";
 import { AdminTickerSettings } from "@/components/admin/AdminTickerSettings";
 import { useOrgLogo } from "@/hooks/useOrgLogo";
 import {
+  CUSTOM_FRAME_ID,
   CUSTOM_LOGO_ID,
   DEFAULT_SETTINGS,
   STARTER_ITEMS,
+  type CustomFrameKind,
   type HeaderSizePreset,
   type WallAccentPreset,
   type WallItem,
   type WallSettings,
   type WallState,
+  type WallTemplatePreset,
 } from "@/lib/types";
 import {
   deleteBinaryFile,
@@ -42,6 +46,7 @@ export default function AdminContentPage() {
   const [pinError, setPinError] = useState<string | null>(null);
   const [newPin, setNewPin] = useState<string>(DEFAULT_SETTINGS.adminPin);
   const [logoRevision, setLogoRevision] = useState<number>(0);
+  const [frameRevision, setFrameRevision] = useState<number>(0);
   const [previewId, setPreviewId] = useState<string>("");
   const [transitionKey, setTransitionKey] = useState<number>(0);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -145,10 +150,51 @@ export default function AdminContentPage() {
     setLogoRevision((r) => r + 1);
     await commitAndNotify(
       {
-        ...state,
-        settings: { ...state.settings, hasCustomLogo: false },
+        ...stateRef.current,
+        settings: { ...stateRef.current.settings, hasCustomLogo: false },
       },
       "Logo dikembalikan ke Lambang Pemkot Surabaya bawaan."
+    );
+  };
+
+  const handleUploadFrame = async (file: File, kind: CustomFrameKind) => {
+    await saveBinaryFile(CUSTOM_FRAME_ID, file);
+    setFrameRevision((r) => r + 1);
+    const latest = stateRef.current;
+    await commitAndNotify(
+      {
+        ...latest,
+        settings: {
+          ...latest.settings,
+          hasCustomFrame: true,
+          customFrameKind: kind,
+        },
+      },
+      `Custom frame "${file.name}" berhasil diterapkan ke TV Wall.`
+    );
+  };
+
+  const handleRemoveFrame = async () => {
+    await deleteBinaryFile(CUSTOM_FRAME_ID);
+    setFrameRevision((r) => r + 1);
+    const latest = stateRef.current;
+    await commitAndNotify(
+      {
+        ...latest,
+        settings: { ...latest.settings, hasCustomFrame: false },
+      },
+      "Custom frame dihapus dari layar TV Wall."
+    );
+  };
+
+  const handleSelectTemplate = async (wallTemplate: WallTemplatePreset) => {
+    const latest = stateRef.current;
+    await commitAndNotify(
+      {
+        ...latest,
+        settings: { ...latest.settings, wallTemplate },
+      },
+      "Template tampilan TV Wall diperbarui."
     );
   };
 
@@ -243,7 +289,9 @@ export default function AdminContentPage() {
 
   const handleResetAll = async () => {
     await deleteBinaryFile(CUSTOM_LOGO_ID);
+    await deleteBinaryFile(CUSTOM_FRAME_ID);
     setLogoRevision((r) => r + 1);
+    setFrameRevision((r) => r + 1);
     setNewPin(DEFAULT_SETTINGS.adminPin);
     setPreviewId(STARTER_ITEMS[0].id);
     await commitAndNotify(
@@ -605,6 +653,16 @@ export default function AdminContentPage() {
               onUpdate={updateSettingsLocal}
             />
 
+            <AdminTemplateFrameSettings
+              settings={state.settings}
+              onSelectTemplate={(tpl) => void handleSelectTemplate(tpl)}
+              onUploadFrame={handleUploadFrame}
+              onRemoveFrame={handleRemoveFrame}
+              onUpdateFrameOptions={(patch) =>
+                void handleChangeDisplaySettings(patch)
+              }
+            />
+
             <section className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5">
               <h2 className="text-base font-bold text-[var(--color-ink)]">
                 Teks Halaman Admin & Keamanan Lokal
@@ -694,6 +752,7 @@ export default function AdminContentPage() {
               liveActiveId={state.activeId}
               settings={state.settings}
               transitionKey={transitionKey}
+              frameRevision={frameRevision}
               onSelectPreview={handleSelectPreview}
               onPushToWall={(id) => void handlePushToWall(id)}
               onReplayTransition={() => setTransitionKey((k) => k + 1)}

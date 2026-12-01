@@ -26,6 +26,7 @@ interface AdminPreviewBoxProps {
   liveActiveId: string;
   settings: WallSettings;
   transitionKey: number;
+  frameRevision?: number;
   onSelectPreview: (id: string) => void;
   onReplayTransition: () => void;
   onPushToWall: (id: string) => void;
@@ -37,6 +38,7 @@ export function AdminPreviewBox({
   liveActiveId,
   settings,
   transitionKey,
+  frameRevision = 0,
   onSelectPreview,
   onReplayTransition,
   onPushToWall,
@@ -151,6 +153,7 @@ export function AdminPreviewBox({
           settings={settings}
           compact
           transitionKey={transitionKey}
+          frameRevision={frameRevision}
         />
       </div>
 

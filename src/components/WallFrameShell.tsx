@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { useCustomFrame } from "@/hooks/useCustomFrame";
 import type {
+  CustomFrameFit,
   TickerSizePreset,
   TickerThemePreset,
   WallItem,
   WallSettings,
+  WallTemplatePreset,
 } from "@/lib/types";
 import { DiskominfoFrameHeader } from "./DiskominfoFrameHeader";
 import { MediaStageRenderer } from "./MediaStageRenderer";
@@ -17,6 +20,7 @@ interface WallFrameShellProps {
   fullViewport?: boolean;
   cleanDisplay?: boolean;
   transitionKey?: string | number;
+  frameRevision?: number;
 }
 
 const TICKER_THEME_MAP: Record<
@@ -58,6 +62,12 @@ const COMPACT_TICKER_SIZE: Record<TickerSizePreset, string> = {
   lg: "py-2 text-sm",
 };
 
+const FRAME_FIT_MAP: Record<CustomFrameFit, string> = {
+  fill: "object-fill",
+  contain: "object-contain",
+  cover: "object-cover",
+};
+
 export function WallFrameShell({
   activeItem,
   settings,
@@ -65,10 +75,15 @@ export function WallFrameShell({
   fullViewport = false,
   cleanDisplay = false,
   transitionKey,
+  frameRevision = 0,
 }: WallFrameShellProps) {
   const ticker = settings.tickerText.trim();
   const isEnabled = settings.tickerEnabled !== false && ticker.length > 0;
   const [tickerVisible, setTickerVisible] = useState<boolean>(isEnabled);
+  const customFrameSrc = useCustomFrame(
+    Boolean(settings.hasCustomFrame),
+    frameRevision
+  );
 
   useEffect(() => {
     if (!isEnabled) {
@@ -86,6 +101,8 @@ export function WallFrameShell({
     return () => window.clearTimeout(timer);
   }, [isEnabled, ticker, settings.tickerDurationSec]);
 
+  const template: WallTemplatePreset =
+    settings.wallTemplate ?? "official-frame";
   const theme =
     TICKER_THEME_MAP[settings.tickerTheme ?? "dark"] ?? TICKER_THEME_MAP.dark;
   const sizeCls =
@@ -99,31 +116,90 @@ export function WallFrameShell({
       ? "tv-ticker-track-right"
       : "tv-ticker-track";
 
+  const frameFitCls =
+    FRAME_FIT_MAP[settings.customFrameFit ?? "fill"] ?? "object-fill";
+  const frameBlendCls =
+    settings.customFrameBlend === "screen"
+      ? "mix-blend-screen"
+      : "mix-blend-normal";
+  const frameOpacity = Math.min(
+    1,
+    Math.max(0.1, (settings.customFrameOpacity ?? 100) / 100)
+  );
+
+  const isOverlayHeader = template === "kiosk-overlay";
+  const isStudioInset = template === "studio-inset";
+  const isAuditoriumGold = template === "auditorium-gold";
+  const isCommandCenter = template === "command-center";
+
   return (
     <div
-      className={`flex flex-col overflow-hidden bg-[var(--stage-bg)] text-[var(--stage-ink)] ${
+      className={`relative flex flex-col overflow-hidden bg-[var(--stage-bg)] text-[var(--stage-ink)] ${
         fullViewport
           ? "h-dvh w-screen"
           : "aspect-video w-full rounded-2xl border border-[var(--stage-rule)] shadow-lg"
+      } ${
+        isAuditoriumGold
+          ? "ring-2 ring-inset ring-[var(--stage-gold)]/70"
+          : ""
       }`}
     >
       {settings.showHeader && (
-        <DiskominfoFrameHeader settings={settings} compact={compact} />
+        <div
+          className={
+            isOverlayHeader
+              ? "pointer-events-none absolute inset-x-0 top-0 z-10 opacity-95 backdrop-blur-md"
+              : "relative z-10"
+          }
+        >
+          <DiskominfoFrameHeader settings={settings} compact={compact} />
+        </div>
       )}
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
-        <MediaStageRenderer
-          item={activeItem}
-          settings={settings}
-          compact={compact}
-          cleanDisplay={cleanDisplay}
-          transitionKey={transitionKey}
-        />
+      <div
+        className={`relative min-h-0 flex-1 overflow-hidden ${
+          isStudioInset
+            ? compact
+              ? "bg-gradient-to-b from-[#0C1424] to-[#080C14] p-2.5"
+              : "bg-gradient-to-b from-[#0C1424] to-[#080C14] p-4 sm:p-6"
+            : isAuditoriumGold
+              ? compact
+                ? "p-1.5"
+                : "p-3 sm:p-4"
+              : ""
+        }`}
+      >
+        <div
+          className={`relative h-full w-full overflow-hidden ${
+            isStudioInset
+              ? "rounded-xl border border-white/15 shadow-2xl"
+              : isAuditoriumGold
+                ? "rounded-lg border border-[var(--stage-gold)]/50"
+                : ""
+          }`}
+        >
+          <MediaStageRenderer
+            item={activeItem}
+            settings={settings}
+            compact={compact}
+            cleanDisplay={cleanDisplay}
+            transitionKey={transitionKey}
+          />
+
+          {isCommandCenter && (
+            <div className="pointer-events-none absolute inset-2 z-10">
+              <span className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[var(--stage-gold)]" />
+              <span className="absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-[var(--stage-gold)]" />
+              <span className="absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-[var(--stage-accent)]" />
+              <span className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-[var(--stage-accent)]" />
+            </div>
+          )}
+        </div>
       </div>
 
       {tickerVisible && (
         <div
-          className={`flex items-stretch overflow-hidden border-t ${theme.bar}`}
+          className={`relative z-10 flex items-stretch overflow-hidden border-t ${theme.bar}`}
         >
           {settings.tickerShowLabel !== false && (
             <div
@@ -149,6 +225,33 @@ export function WallFrameShell({
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Custom PNG / MOV / WebM Frame Overlay */}
+      {settings.hasCustomFrame && customFrameSrc && (
+        <div
+          style={{ opacity: frameOpacity }}
+          className={`pointer-events-none absolute inset-0 z-20 overflow-hidden ${frameBlendCls}`}
+          aria-hidden="true"
+        >
+          {settings.customFrameKind === "video" ? (
+            <video
+              key={customFrameSrc}
+              src={customFrameSrc}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className={`h-full w-full ${frameFitCls}`}
+            />
+          ) : (
+            <img
+              src={customFrameSrc}
+              alt=""
+              className={`h-full w-full ${frameFitCls}`}
+            />
+          )}
         </div>
       )}
     </div>
