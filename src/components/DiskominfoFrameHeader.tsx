@@ -61,11 +61,15 @@ export function DiskominfoFrameHeader({
       }`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <img
-          src={logoSrc}
-          alt={`Lambang ${settings.orgSubtitle}`}
-          className={`${compact ? "h-8 w-8" : "h-10 w-10"} shrink-0 object-contain`}
-        />
+        <div className={`tv-logo-stage shrink-0 ${compact ? "p-0.5" : "p-1"}`}>
+          <span className="tv-logo-aura" aria-hidden="true" />
+          <img
+            src={logoSrc}
+            alt={`Lambang ${settings.orgSubtitle}`}
+            className={`tv-logo-emblem ${compact ? "h-8 w-8" : "h-10 w-10"} object-contain`}
+          />
+          <span className="tv-logo-sheen" aria-hidden="true" />
+        </div>
         <div className="flex min-w-0 flex-col">
           <span
             className={`truncate font-bold leading-tight text-[var(--stage-ink)] ${

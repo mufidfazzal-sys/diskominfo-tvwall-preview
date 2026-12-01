@@ -226,7 +226,7 @@ export default function AdminContentPage() {
 
           <div className="mt-4 flex items-center justify-between gap-3">
             <Link
-              href="/"
+              href="/panel"
               className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--color-ink-2)] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -267,14 +267,14 @@ export default function AdminContentPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/"
+              href="/panel"
               className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-paper-3)]"
             >
               <ArrowLeft className="h-4 w-4" />
               Ruang Kendali
             </Link>
             <Link
-              href="/wall"
+              href="/"
               className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-accent-ink)] transition-transform active:scale-[0.97]"
             >
               <Monitor className="h-4 w-4" />
@@ -449,7 +449,7 @@ export default function AdminContentPage() {
               <div className="mt-4 space-y-3">
                 <div>
                   <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                    Judul Halaman Utama (/)
+                    Judul Halaman Ruang Kendali (/panel)
                   </label>
                   <input
                     type="text"
@@ -469,7 +469,7 @@ export default function AdminContentPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[var(--color-ink-2)]">
-                    Deskripsi Singkat Halaman Utama
+                    Deskripsi Singkat Ruang Kendali
                   </label>
                   <textarea
                     rows={2}
@@ -658,7 +658,7 @@ export default function AdminContentPage() {
 
               <div className="mt-4 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] p-3 text-xs text-[var(--color-ink-2)]">
                 Untuk menambah file Video, Gambar, Office baru, atau Link URL baru, gunakan panel unggah di{" "}
-                <Link href="/" className="font-semibold text-[var(--color-accent)] underline">
+                <Link href="/panel" className="font-semibold text-[var(--color-accent)] underline">
                   Ruang Kendali
                 </Link>
                 , lalu klik <strong>Simpan Perubahan</strong> di kiri setelah mengganti judul atau pengaturan rotasi.
@@ -671,7 +671,7 @@ export default function AdminContentPage() {
       <footer className="border-t border-[var(--color-rule)] py-5">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-8">
           <span>{state.settings.footerText}</span>
-          <Link href="/" className="font-semibold text-[var(--color-ink-2)] hover:underline">
+          <Link href="/panel" className="font-semibold text-[var(--color-ink-2)] hover:underline">
             Kembali ke Ruang Kendali
           </Link>
         </div>

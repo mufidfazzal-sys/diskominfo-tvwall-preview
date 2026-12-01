@@ -16,3 +16,8 @@
 - **Build Statis (`next build`):** Next.js `15.5.29`, `Exporting (2/2)` bersih untuk `/`, `/admin`, dan `/wall`.
 - **Cek Overflow & Gambar (`home-1280`, `admin-1280`, `admin-360`, `admin-768`, `wall-1920`):** `overflow: false`, `leaked: []`, `wrapped: []`, `imgs: ok: true`.
 - **Inspeksi Visual (`qa-admin-1280.png`, `qa-admin-360.png`, `qa-home-1280.png`, `qa-wall-1920.png`):** Layout grid 2 kolom di desktop (`1280x800`) dan 1 kolom di mobile (`360x800`) sejajar rapi tanpa tumpang tindih atau teks terpotong.
+
+## 4. Vision QA Mode Default Full-Screen (`/`) + Motion Logo (`v3`)
+- **Build Statis (`next build`):** Next.js `15.5.29`, static export bersih untuk `/`, `/panel`, `/admin`, dan `/wall`.
+- **Verifikasi DOM & Motion (`/`):** `buttonsAndLinks: 0`, `overflow: false`, `imgsOk: true`, `logoAnim: "tvLogoEnter, tvLogoFloat"`, `auraAnim: "tvLogoAura"`, `sheenAnim: "tvLogoSheen"`.
+- **Inspeksi Visual (`qa-home-v2.webp`, `qa-panel.webp`, `qa-admin-v2.webp`):** Rute `/` tampil 100% layar penuh bersih tanpa toolbar/kapsul kontrol dengan halo + motion logo aktif, sedangkan `/panel/` dan `/admin/` terhubung rapi.

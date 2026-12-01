@@ -4,20 +4,20 @@
 
 ```mermaid
 flowchart TD
-    A["Operator Buka Ruang Kendali /"] --> B{"Pilih Sumber Pratinjau"}
+    A["Operator Buka Ruang Kendali /panel"] --> B{"Pilih Sumber Pratinjau"}
     B -->|"Video / Gambar / PDF / Office"| C["Simpan Lokal IndexedDB"]
     B -->|"Link URL"| D["Validasi URL + Fallback Tab Penuh"]
-    C --> E["Sinkron BroadcastChannel ke /wall"]
+    C --> E["Sinkron BroadcastChannel ke / dan /wall"]
     D --> E
     F["Admin Buka /admin"] --> G["Ubah Nama Instansi, Logo Header, Teks Halaman, Urutan Playlist & PIN"]
     G --> E
-    E --> H["Layar TV Wall /wall (16:9 Landscape + Header Diskominfo)"]
+    E --> H["Tampilan Utama / (Full-Screen TV Wall 16:9 + Motion Logo Tanpa Toolbar)"]
 ```
 
 ## 2. Arsitektur Rute
 
 | Rute | Peran | Fungsi Inti |
 |---|---|---|
-| **`/`** | Ruang Kendali Operator | Unggah Video/Gambar/PDF/DOCX/XLSX/PPTX, tambah Link URL, atur rasio & ticker, dorong ke `/wall`. |
+| **`/`** (dan `/wall`) | Layar Utama TV Wall Full-Screen (`16:9`) | Tampilan layar penuh bersih tanpa toolbar/tombol tambahan, header resmi Diskominfo + motion logo 60fps + jam WIB + rotasi otomatis. |
+| **`/panel`** | Ruang Kendali Operator | Unggah Video/Gambar/PDF/DOCX/XLSX/PPTX, tambah Link URL, atur rasio & ticker, pratinjau langsung, & dorong ke `/`. |
 | **`/admin`** | Admin Konten & Pengaturan | Ubah nama instansi, sub-judul, upload logo kustom/reset default, ubah judul & footer web, atur urutan/visibilitas playlist, rotasi otomatis TV, & PIN admin lokal. |
-| **`/wall`** | Layar TV Wall Landscape (`16:9`) | Bingkai resmi Diskominfo + Logo + Jam WIB + Ticker opsional + rotasi otomatis & auto-hide control. |

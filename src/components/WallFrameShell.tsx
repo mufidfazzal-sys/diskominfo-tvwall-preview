@@ -9,6 +9,7 @@ interface WallFrameShellProps {
   settings: WallSettings;
   compact?: boolean;
   fullViewport?: boolean;
+  cleanDisplay?: boolean;
 }
 
 export function WallFrameShell({
@@ -16,6 +17,7 @@ export function WallFrameShell({
   settings,
   compact = false,
   fullViewport = false,
+  cleanDisplay = false,
 }: WallFrameShellProps) {
   const ticker = settings.tickerText.trim();
 
@@ -40,6 +42,7 @@ export function WallFrameShell({
           item={activeItem}
           settings={settings}
           compact={compact}
+          cleanDisplay={cleanDisplay}
         />
       </div>
 
