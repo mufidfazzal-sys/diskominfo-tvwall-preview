@@ -4,3 +4,4 @@
 |---|---|---|---|---|
 | `restore-pre-build` | `0a9fa8c` | 2026-12-01 | Snapshot awal sebelum build Next.js 15 | `git reset --hard 0a9fa8c` |
 | `restore-verified-v1` | `9d7ec3b` | 2026-12-01 | Build statis Next.js 15 (`/` & `/wall`) lolos `next build` & Vision QA 8 viewport (`360x800`–`1920x1080`) | `git reset --hard 9d7ec3b` |
+| `restore-verified-v2` | `2201325` | 2026-12-01 | Tambah halaman Admin Konten (`/admin`), edit logo/teks/tema/playlist/PIN, lolos `next build` & Vision QA | `git reset --hard 2201325` |
