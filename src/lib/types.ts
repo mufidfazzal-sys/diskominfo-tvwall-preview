@@ -41,6 +41,7 @@ export interface WallItem {
   mimeType: string;
   sizeBytes: number;
   url?: string;
+  cloudUrl?: string;
   builtinPath?: string;
   enabled?: boolean;
   durationSec?: number;
@@ -74,11 +75,13 @@ export interface WallSettings {
   panelSubheading: string;
   footerText: string;
   hasCustomLogo: boolean;
+  customLogoUrl?: string;
   wallAccentPreset: WallAccentPreset;
   headerSize: HeaderSizePreset;
   displayScalePct: number;
   wallTemplate: WallTemplatePreset;
   hasCustomFrame: boolean;
+  customFrameUrl?: string;
   customFrameKind: CustomFrameKind;
   customFrameFit: CustomFrameFit;
   customFrameBlend: CustomFrameBlend;

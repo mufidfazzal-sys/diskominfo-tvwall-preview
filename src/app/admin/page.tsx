@@ -6,6 +6,8 @@ import {
   AlertCircle,
   ArrowLeft,
   Check,
+  Cloud,
+  CloudOff,
   Lock,
   Maximize2,
   Monitor,
@@ -33,10 +35,15 @@ import {
 } from "@/lib/types";
 import {
   deleteBinaryFile,
+  fetchRemoteWallState,
   getInitialWallState,
   loadWallState,
   persistAndBroadcastState,
   saveBinaryFile,
+  saveLocalStateSnapshot,
+  uploadMediaToCloud,
+  verifyAdminPinRemote,
+  type CloudCapabilitiesSnapshot,
 } from "@/lib/wallStore";
 
 export default function AdminContentPage() {
@@ -57,7 +64,11 @@ export default function AdminContentPage() {
   } | null>(null);
   const [pinConfigError, setPinConfigError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isUnlocking, setIsUnlocking] = useState<boolean>(false);
+  const [capabilities, setCapabilities] =
+    useState<CloudCapabilitiesSnapshot | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const sessionPinRef = useRef<string>("");
   const stateRef = useRef<WallState>(state);
   stateRef.current = state;
 
@@ -70,17 +81,54 @@ export default function AdminContentPage() {
   }, [saveNotice]);
 
   useEffect(() => {
-    void loadWallState().then((s) => {
-      stateRef.current = s;
-      setState(s);
-      setPreviewId(s.activeId || s.items[0]?.id || "");
-      setNewPin(s.settings.adminPin || DEFAULT_SETTINGS.adminPin);
+    let active = true;
+    const boot = async () => {
+      const local = await loadWallState();
+      if (!active) return;
+      stateRef.current = local;
+      setState(local);
+      setPreviewId(local.activeId || local.items[0]?.id || "");
+      setNewPin(local.settings.adminPin || DEFAULT_SETTINGS.adminPin);
+
+      const remote = await fetchRemoteWallState(true);
+      if (!active) return;
+      if (remote) {
+        setCapabilities(remote.capabilities);
+        if (
+          remote.capabilities.storageMode !== "unconfigured" &&
+          remote.state.updatedAt > 0 &&
+          remote.state.updatedAt >= local.updatedAt
+        ) {
+          const merged: WallState = {
+            ...remote.state,
+            settings: {
+              ...remote.state.settings,
+              adminPin:
+                local.settings.adminPin || DEFAULT_SETTINGS.adminPin,
+            },
+          };
+          stateRef.current = merged;
+          setState(merged);
+          setPreviewId(merged.activeId || merged.items[0]?.id || "");
+          void saveLocalStateSnapshot(merged);
+        }
+      }
+
       setUnlocked(false);
       setLoaded(true);
-    });
+    };
+
+    void boot();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const logoSrc = useOrgLogo(state.settings.hasCustomLogo, logoRevision);
+  const logoSrc = useOrgLogo(
+    state.settings.hasCustomLogo,
+    logoRevision,
+    state.settings.customLogoUrl
+  );
 
   const previewItem = useMemo(
     () =>
@@ -98,12 +146,18 @@ export default function AdminContentPage() {
   const commitAndNotify = async (next: WallState, msg: string) => {
     stateRef.current = next;
     setState(next);
-    const res = await persistAndBroadcastState(next);
+    const res = await persistAndBroadcastState(next, sessionPinRef.current);
+    if (res.capabilities) {
+      setCapabilities(res.capabilities);
+    }
     if (!res.ok) {
       notify(false, res.error ?? "Gagal menyimpan ke penyimpanan browser.");
       return false;
     }
-    notify(true, msg);
+    notify(
+      true,
+      res.cloudSynced ? `${msg} (Tersinkron ke Smart TV)` : msg
+    );
     return true;
   };
 
@@ -116,15 +170,31 @@ export default function AdminContentPage() {
     setState(next);
   };
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    const expected = stateRef.current.settings.adminPin || DEFAULT_SETTINGS.adminPin;
-    if (pinInput.trim() === expected) {
-      setUnlocked(true);
-      setPinError(null);
-      setPinInput("");
-    } else {
-      setPinError("Password Admin tidak sesuai.");
+    if (isUnlocking) return;
+    const candidate = pinInput.trim();
+    if (!candidate) {
+      setPinError("Masukkan password admin terlebih dahulu.");
+      return;
+    }
+    setIsUnlocking(true);
+    try {
+      const authRes = await verifyAdminPinRemote(candidate);
+      if (authRes.capabilities) {
+        setCapabilities(authRes.capabilities);
+      }
+      if (authRes.ok) {
+        sessionPinRef.current = candidate;
+        setNewPin(candidate);
+        setUnlocked(true);
+        setPinError(null);
+        setPinInput("");
+      } else {
+        setPinError(authRes.error ?? "Password Admin tidak sesuai.");
+      }
+    } finally {
+      setIsUnlocking(false);
     }
   };
 
@@ -151,10 +221,13 @@ export default function AdminContentPage() {
           adminPin: trimmedPin,
         },
       };
-      await commitAndNotify(
+      const ok = await commitAndNotify(
         next,
-        "Perubahan konten, tampilan, ticker, & password tersimpan ke TV Wall."
+        "Perubahan konten, tampilan, ticker, & password tersimpan."
       );
+      if (ok) {
+        sessionPinRef.current = trimmedPin;
+      }
     } finally {
       setIsSaving(false);
     }
@@ -169,14 +242,21 @@ export default function AdminContentPage() {
     }
     try {
       await saveBinaryFile(CUSTOM_LOGO_ID, file);
+      const cloudRes = await uploadMediaToCloud(file, sessionPinRef.current);
       setLogoRevision((r) => r + 1);
       const latest = stateRef.current;
       await commitAndNotify(
         {
           ...latest,
-          settings: { ...latest.settings, hasCustomLogo: true },
+          settings: {
+            ...latest.settings,
+            hasCustomLogo: true,
+            customLogoUrl: cloudRes.url,
+          },
         },
-        "Logo header kustom berhasil diperbarui."
+        cloudRes.url
+          ? "Logo header kustom diperbarui & terunggah ke Cloud."
+          : "Logo tersimpan lokal (tambahkan Vercel Blob agar logo tampil di Smart TV)."
       );
     } catch {
       notify(false, "Gagal menyimpan file logo ke penyimpanan browser.");
@@ -193,7 +273,11 @@ export default function AdminContentPage() {
     await commitAndNotify(
       {
         ...stateRef.current,
-        settings: { ...stateRef.current.settings, hasCustomLogo: false },
+        settings: {
+          ...stateRef.current.settings,
+          hasCustomLogo: false,
+          customLogoUrl: undefined,
+        },
       },
       "Logo dikembalikan ke Lambang Pemkot Surabaya bawaan."
     );
@@ -202,6 +286,7 @@ export default function AdminContentPage() {
   const handleUploadFrame = async (file: File, kind: CustomFrameKind) => {
     try {
       await saveBinaryFile(CUSTOM_FRAME_ID, file);
+      const cloudRes = await uploadMediaToCloud(file, sessionPinRef.current);
       setFrameRevision((r) => r + 1);
       const latest = stateRef.current;
       await commitAndNotify(
@@ -211,9 +296,12 @@ export default function AdminContentPage() {
             ...latest.settings,
             hasCustomFrame: true,
             customFrameKind: kind,
+            customFrameUrl: cloudRes.url,
           },
         },
-        `Custom frame "${file.name}" berhasil diterapkan ke TV Wall.`
+        cloudRes.url
+          ? `Custom frame "${file.name}" diterapkan & terunggah ke Cloud.`
+          : `Custom frame "${file.name}" tersimpan lokal (tambah Vercel Blob untuk sinkron ke TV).`
       );
     } catch {
       notify(false, "Gagal menyimpan file custom frame ke penyimpanan browser.");
@@ -231,7 +319,11 @@ export default function AdminContentPage() {
     await commitAndNotify(
       {
         ...latest,
-        settings: { ...latest.settings, hasCustomFrame: false },
+        settings: {
+          ...latest.settings,
+          hasCustomFrame: false,
+          customFrameUrl: undefined,
+        },
       },
       "Custom frame dihapus dari layar TV Wall."
     );
@@ -390,7 +482,7 @@ export default function AdminContentPage() {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[var(--color-paper)] p-6 text-[var(--color-ink)]">
         <form
-          onSubmit={handleUnlock}
+          onSubmit={(e) => void handleUnlock(e)}
           className="w-full max-w-md rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-6 shadow-sm"
         >
           <div className="flex items-center gap-3">
@@ -440,10 +532,11 @@ export default function AdminContentPage() {
             </Link>
             <button
               type="submit"
-              className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-accent-ink)] transition-transform active:scale-[0.97]"
+              disabled={isUnlocking}
+              className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-accent-ink)] transition-transform active:scale-[0.97] disabled:opacity-60"
             >
               <Lock className="h-4 w-4" />
-              Masuk Admin
+              {isUnlocking ? "Memeriksa..." : "Masuk Admin"}
             </button>
           </div>
         </form>
@@ -508,7 +601,7 @@ export default function AdminContentPage() {
       </header>
 
       <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
               {state.settings.panelHeading}
@@ -535,6 +628,33 @@ export default function AdminContentPage() {
             </div>
           )}
         </div>
+
+        {capabilities && (
+          <div
+            className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
+              capabilities.storageMode === "unconfigured"
+                ? "border-[var(--color-danger)] bg-[var(--color-paper-2)] text-[var(--color-danger)]"
+                : "border-[var(--color-rule)] bg-[var(--color-paper-2)] text-[var(--color-ink-2)]"
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              {capabilities.storageMode === "unconfigured" ? (
+                <CloudOff className="h-4 w-4 shrink-0" />
+              ) : (
+                <Cloud className="h-4 w-4 shrink-0 text-[var(--color-accent)]" />
+              )}
+              <span className="font-semibold">
+                {capabilities.storageMode === "upstash-redis"
+                  ? capabilities.blobConfigured
+                    ? "Sinkronisasi Cloud Aktif (Upstash Redis + Vercel Blob) · Perubahan dari HP/Laptop otomatis tampil di Smart TV LG (±4 detik)."
+                    : "Sinkronisasi Cloud Aktif (Upstash Redis) · Pengaturan, skala, ticker, & Link YouTube/URL langsung sinkron ke Smart TV LG. Tambahkan Vercel Blob di Storage jika ingin upload video/gambar lokal."
+                  : capabilities.storageMode === "local-file"
+                    ? "Sinkronisasi Server Lokal Aktif · Semua perangkat dalam satu Wi-Fi/jaringan lokal otomatis sinkron."
+                    : "Cloud Redis Belum Terhubung di Vercel: Buka Dashboard Vercel -> Storage -> Create Upstash Redis -> Connect ke project ini agar edit di Laptop/HP tampil di Smart TV LG."}
+              </span>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: Identitas, Logo, Tampilan Bingkai, Teks Web */}
@@ -959,6 +1079,9 @@ export default function AdminContentPage() {
               onDeleteItem={(item) => void handleDeleteItem(item)}
               onChangeDisplaySettings={(patch) =>
                 void handleChangeDisplaySettings(patch)
+              }
+              onUploadCloudFile={(file) =>
+                uploadMediaToCloud(file, sessionPinRef.current)
               }
             />
           </div>

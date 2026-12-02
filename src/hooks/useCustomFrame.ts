@@ -6,7 +6,8 @@ import { getBinaryFile, subscribeWallUpdates } from "@/lib/wallStore";
 
 export function useCustomFrame(
   hasCustomFrame: boolean,
-  updatedAt = 0
+  updatedAt = 0,
+  customFrameUrl?: string
 ): string | null {
   const [frameSrc, setFrameSrc] = useState<string | null>(null);
 
@@ -21,6 +22,10 @@ export function useCustomFrame(
           objUrl = null;
         }
         setFrameSrc(null);
+        return;
+      }
+      if (customFrameUrl) {
+        setFrameSrc(customFrameUrl);
         return;
       }
       try {
@@ -51,7 +56,7 @@ export function useCustomFrame(
       unsub();
       if (objUrl) URL.revokeObjectURL(objUrl);
     };
-  }, [hasCustomFrame, updatedAt]);
+  }, [hasCustomFrame, updatedAt, customFrameUrl]);
 
   return frameSrc;
 }

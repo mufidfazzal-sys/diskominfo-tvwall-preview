@@ -74,44 +74,62 @@ export function MediaStageRenderer({
     if (!item) return;
 
     const loadMedia = async () => {
-      if (item.builtinPath) {
-        setBlobUrl(item.builtinPath);
+      if (item.kind === "url") {
         return;
       }
 
-      if (item.kind === "url") {
+      const directSourceUrl = item.builtinPath || item.cloudUrl;
+      if (
+        directSourceUrl &&
+        (item.kind === "image" || item.kind === "video" || item.kind === "pdf")
+      ) {
+        setBlobUrl(directSourceUrl);
         return;
       }
 
       setLoading(true);
       try {
-        const blob = await getBinaryFile(item.id);
+        let buffer: ArrayBuffer | null = null;
+        let localBlob: Blob | null = null;
+
+        if (directSourceUrl) {
+          const resp = await fetch(directSourceUrl);
+          if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status}`);
+          }
+          buffer = await resp.arrayBuffer();
+        } else {
+          localBlob = await getBinaryFile(item.id);
+        }
         if (!active) return;
 
-        if (!blob) {
+        if (!buffer && !localBlob) {
           setErrorMsg(
-            "Berkas tidak ditemukan di penyimpanan lokal browser ini. Silakan pilih ulang berkasnya."
+            "Berkas belum tersinkron ke cloud (Vercel Blob) atau tidak ada di browser perangkat ini."
           );
           return;
         }
 
-        if (item.kind === "image" || item.kind === "video" || item.kind === "pdf") {
-          const objUrl = URL.createObjectURL(blob);
+        if (
+          localBlob &&
+          (item.kind === "image" || item.kind === "video" || item.kind === "pdf")
+        ) {
+          const objUrl = URL.createObjectURL(localBlob);
           urlsToRevoke.push(objUrl);
           setBlobUrl(objUrl);
         } else if (item.kind === "docx") {
-          const buffer = await blob.arrayBuffer();
-          const parsed = await parseDocxHtml(buffer);
+          const buf = buffer ?? (await localBlob!.arrayBuffer());
+          const parsed = await parseDocxHtml(buf);
           if (!active) return;
           setDocxHtml(parsed.html);
         } else if (item.kind === "xlsx") {
-          const buffer = await blob.arrayBuffer();
-          const parsed = await parseXlsxSheets(buffer);
+          const buf = buffer ?? (await localBlob!.arrayBuffer());
+          const parsed = await parseXlsxSheets(buf);
           if (!active) return;
           setSheets(parsed);
         } else if (item.kind === "pptx") {
-          const buffer = await blob.arrayBuffer();
-          const parsed = await parsePptxSlides(buffer);
+          const buf = buffer ?? (await localBlob!.arrayBuffer());
+          const parsed = await parsePptxSlides(buf);
           urlsToRevoke.push(...parsed.cleanupUrls);
           if (!active) return;
           setSlides(parsed.slides);

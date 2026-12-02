@@ -7,6 +7,7 @@ import type { HeaderSizePreset, WallSettings } from "@/lib/types";
 interface DiskominfoFrameHeaderProps {
   settings: WallSettings;
   compact?: boolean;
+  logoRevision?: number;
 }
 
 const PRESET_HEADER_CLASSES: Record<WallSettings["wallAccentPreset"], string> = {
@@ -95,10 +96,15 @@ const COMPACT_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
 export function DiskominfoFrameHeader({
   settings,
   compact = false,
+  logoRevision = 0,
 }: DiskominfoFrameHeaderProps) {
   const [clockLabel, setClockLabel] = useState<string>("--:--:-- WIB");
   const [dateLabel, setDateLabel] = useState<string>(settings.orgSubtitle);
-  const logoSrc = useOrgLogo(settings.hasCustomLogo);
+  const logoSrc = useOrgLogo(
+    settings.hasCustomLogo,
+    logoRevision,
+    settings.customLogoUrl
+  );
 
   useEffect(() => {
     const updateClock = () => {

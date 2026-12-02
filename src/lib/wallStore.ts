@@ -1,3 +1,4 @@
+import { upload } from "@vercel/blob/client";
 import {
   DEFAULT_SETTINGS,
   STARTER_ITEMS,
@@ -5,6 +6,13 @@ import {
   type WallSettings,
   type WallState,
 } from "./types";
+
+export interface CloudCapabilitiesSnapshot {
+  redisConfigured: boolean;
+  blobConfigured: boolean;
+  storageMode: "upstash-redis" | "local-file" | "unconfigured";
+  envAdminLock: boolean;
+}
 
 const DB_NAME = "diskominfo-tvwall-db";
 const DB_VERSION = 1;
@@ -100,6 +108,17 @@ function normalizeSettings(raw?: Partial<WallSettings>): WallSettings {
   return merged;
 }
 
+export function normalizeWallState(raw: Partial<WallState>): WallState {
+  const items =
+    Array.isArray(raw.items) && raw.items.length > 0 ? raw.items : STARTER_ITEMS;
+  return {
+    items,
+    activeId: raw.activeId || items[0].id,
+    settings: normalizeSettings(raw.settings),
+    updatedAt: typeof raw.updatedAt === "number" ? raw.updatedAt : Date.now(),
+  };
+}
+
 export function getInitialWallState(): WallState {
   return {
     items: STARTER_ITEMS,
@@ -162,11 +181,113 @@ export async function loadWallState(): Promise<WallState> {
 
 export interface PersistResult {
   ok: boolean;
+  cloudSynced?: boolean;
+  capabilities?: CloudCapabilitiesSnapshot;
   error?: string;
 }
 
+export async function fetchRemoteWallState(
+  fresh = false
+): Promise<{
+  state: WallState;
+  capabilities: CloudCapabilitiesSnapshot;
+} | null> {
+  if (typeof window === "undefined") return null;
+  try {
+    const endpoint = fresh ? "/api/wall-state/?fresh=1" : "/api/wall-state/";
+    const res = await fetch(endpoint, {
+      method: "GET",
+      cache: fresh ? "no-store" : "default",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      state?: Partial<WallState>;
+      capabilities?: CloudCapabilitiesSnapshot;
+    };
+    if (!data?.state || !data.capabilities) return null;
+    const normalized = normalizeWallState(data.state);
+    return { state: normalized, capabilities: data.capabilities };
+  } catch {
+    return null;
+  }
+}
+
+export async function uploadMediaToCloud(
+  file: File,
+  adminPin: string
+): Promise<{ url?: string; skipped?: boolean; error?: string }> {
+  try {
+    const blob = await upload(file.name, file, {
+      access: "public",
+      handleUploadUrl: "/api/blob-token/",
+      clientPayload: JSON.stringify({ pin: adminPin }),
+    });
+    return { url: blob.url };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Upload cloud gagal.";
+    if (msg.includes("Vercel Blob belum terhubung") || msg.includes("503")) {
+      return { skipped: true, error: msg };
+    }
+    return { error: msg };
+  }
+}
+
+export async function verifyAdminPinRemote(pin: string): Promise<{
+  ok: boolean;
+  capabilities?: CloudCapabilitiesSnapshot;
+  error?: string;
+}> {
+  try {
+    const res = await fetch("/api/admin-auth/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin }),
+      cache: "no-store",
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      capabilities?: CloudCapabilitiesSnapshot;
+      error?: string;
+    };
+    return {
+      ok: Boolean(res.ok && data.ok),
+      capabilities: data.capabilities,
+      error: data.error,
+    };
+  } catch {
+    return { ok: false, error: "Gagal terhubung ke server otentikasi." };
+  }
+}
+
+export async function saveLocalStateSnapshot(state: WallState): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(LOCAL_MIRROR_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore localStorage mirror error
+  }
+  try {
+    const db = await openWallDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_META, "readwrite");
+      tx.objectStore(STORE_META).put(state, STATE_KEY);
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error);
+      };
+    });
+  } catch {
+    // Ignore IDB mirror error
+  }
+}
+
 export async function persistAndBroadcastState(
-  state: WallState
+  state: WallState,
+  adminPin?: string
 ): Promise<PersistResult> {
   const nextState: WallState = {
     ...state,
@@ -207,15 +328,6 @@ export async function persistAndBroadcastState(
       err instanceof Error ? err.message : "Gagal menulis ke IndexedDB.";
   }
 
-  if (!localOk && !idbOk) {
-    return {
-      ok: false,
-      error:
-        lastError ||
-        "Penyimpanan browser diblokir atau penuh. Perubahan gagal disimpan.",
-    };
-  }
-
   if (typeof BroadcastChannel !== "undefined") {
     try {
       const ch = new BroadcastChannel(CHANNEL_NAME);
@@ -226,23 +338,86 @@ export async function persistAndBroadcastState(
     }
   }
 
-  return { ok: true };
+  let cloudSynced = false;
+  let cloudError: string | undefined;
+  let capabilities: CloudCapabilitiesSnapshot | undefined;
+
+  if (adminPin && typeof window !== "undefined") {
+    try {
+      const res = await fetch("/api/wall-state/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-pin": adminPin,
+        },
+        body: JSON.stringify(nextState),
+        cache: "no-store",
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        capabilities?: CloudCapabilitiesSnapshot;
+      };
+      capabilities = data.capabilities;
+      if (res.ok && data.ok) {
+        cloudSynced = true;
+      } else {
+        cloudError = data.error || `Gagal sinkron ke server (${res.status}).`;
+      }
+    } catch {
+      cloudError = "Koneksi ke server sinkronisasi TV Wall terputus.";
+    }
+  }
+
+  if (!localOk && !idbOk && !cloudSynced) {
+    return {
+      ok: false,
+      cloudSynced: false,
+      capabilities,
+      error:
+        cloudError ||
+        lastError ||
+        "Penyimpanan browser dan server gagal. Perubahan tidak tersimpan.",
+    };
+  }
+
+  return {
+    ok: !cloudError,
+    cloudSynced,
+    capabilities,
+    error: cloudError,
+  };
 }
 
 export function subscribeWallUpdates(onUpdate: () => void): () => void {
   let ch: BroadcastChannel | null = null;
   if (typeof BroadcastChannel !== "undefined") {
-    ch = new BroadcastChannel(CHANNEL_NAME);
-    ch.onmessage = () => onUpdate();
+    try {
+      ch = new BroadcastChannel(CHANNEL_NAME);
+      ch.onmessage = () => onUpdate();
+    } catch {
+      ch = null;
+    }
   }
   const onStorage = (e: StorageEvent) => {
     if (e.key === LOCAL_MIRROR_KEY) onUpdate();
   };
+  const onFocusOrPageShow = () => onUpdate();
+  const onVisibility = () => {
+    if (document.visibilityState === "visible") onUpdate();
+  };
+
   window.addEventListener("storage", onStorage);
+  window.addEventListener("focus", onFocusOrPageShow);
+  window.addEventListener("pageshow", onFocusOrPageShow);
+  document.addEventListener("visibilitychange", onVisibility);
 
   return () => {
     if (ch) ch.close();
     window.removeEventListener("storage", onStorage);
+    window.removeEventListener("focus", onFocusOrPageShow);
+    window.removeEventListener("pageshow", onFocusOrPageShow);
+    document.removeEventListener("visibilitychange", onVisibility);
   };
 }
 

@@ -82,7 +82,8 @@ export function WallFrameShell({
   const [tickerVisible, setTickerVisible] = useState<boolean>(isEnabled);
   const customFrameSrc = useCustomFrame(
     Boolean(settings.hasCustomFrame),
-    frameRevision
+    frameRevision,
+    settings.customFrameUrl
   );
 
   useEffect(() => {
@@ -176,7 +177,11 @@ export function WallFrameShell({
               : "relative z-10 shrink-0"
           }
         >
-          <DiskominfoFrameHeader settings={settings} compact={compact} />
+          <DiskominfoFrameHeader
+            settings={settings}
+            compact={compact}
+            logoRevision={frameRevision}
+          />
         </div>
       )}
 

@@ -15,3 +15,4 @@
 - [x] Tambah 5 template tampilan (`Standar Resmi`, `Komando Siku`, `Auditorium Emas`, `Studio Inset`, `Header Melayang`) & upload custom frame overlay (`PNG` / `WebP` / `SVG` / `MOV` / `WebM` + opsi `Fill`/`Contain`/`Cover`, `Blend Screen`, & `Opasitas`)
 - [x] Hardening kompatibilitas Smart TV LG webOS (`postcss-tv-compat.cjs` + `lightningcss` Chrome 68 + layout absolut stage & fallback `100vh`)
 - [x] Tambah pengaturan besar/kecil tampilan di layar (`displayScalePct` `70%–125%` + preset `85% / 95% / 100% / 115%`) di `/admin` & `WallFrameShell`
+- [x] Upgrade ke Next.js Hybrid + Upstash Redis & Vercel Blob (`/api/wall-state/`, `/api/admin-auth/`, `/api/blob-token/`) untuk sinkronisasi lintas perangkat Laptop/HP -> Smart TV LG

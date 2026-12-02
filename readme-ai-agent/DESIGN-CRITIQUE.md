@@ -52,3 +52,7 @@
 
 ## 13. Vision QA Pengaturan Besar / Kecil Tampilan Layar (`v13`)
 - **Uji Interaktif Chrome (`qa-admin-scale85.webp`, `qa-home-scale85.webp`, `qa-home-scale115.webp`):** Klik preset `85% Kecil` mengecilkan seluruh stage TV Wall simetris di tengah (`data-tv-scale="85"`), sedangkan `115% Besar` memperbesar elemen tanpa memotong header atau media (`data-tv-scale="115"`, `1350x689`).
+
+## 14. Verifikasi Sinkronisasi Lintas Perangkat & Keamanan API (`v14`)
+- **Uji Keamanan & API (`127.0.0.1:3055`):** `GET /api/wall-state/` (`adminPin` kosong `True`, nol leak password), `POST /api/wall-state/` tanpa/salah PIN -> `401`, `POST /api/admin-auth/` salah -> `401` / benar `"maszen"` -> `200 ok: True`.
+- **Simulasi Smart TV LG Terpisah (`qa-admin-cloud-sync.webp`, `qa-tvwall-cloud-sync85.webp`):** Edit `85% Kecil` di `/admin/`, lalu hapus `localStorage` & `IndexedDB` di `/` + reload -> `/` otomatis memuat `data-tv-scale="85"` dari server dalam `<2 detik`.

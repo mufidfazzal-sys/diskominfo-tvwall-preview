@@ -6,7 +6,11 @@ import { getBinaryFile } from "@/lib/wallStore";
 
 const DEFAULT_LOGO_PATH = "/assets/logo-pemkot-surabaya.svg";
 
-export function useOrgLogo(hasCustomLogo: boolean, revision = 0): string {
+export function useOrgLogo(
+  hasCustomLogo: boolean,
+  revision = 0,
+  customLogoUrl?: string
+): string {
   const [logoSrc, setLogoSrc] = useState<string>(DEFAULT_LOGO_PATH);
 
   useEffect(() => {
@@ -16,6 +20,10 @@ export function useOrgLogo(hasCustomLogo: boolean, revision = 0): string {
     const load = async () => {
       if (!hasCustomLogo) {
         setLogoSrc(DEFAULT_LOGO_PATH);
+        return;
+      }
+      if (customLogoUrl) {
+        setLogoSrc(customLogoUrl);
         return;
       }
       try {
@@ -37,7 +45,7 @@ export function useOrgLogo(hasCustomLogo: boolean, revision = 0): string {
       active = false;
       if (objUrl) URL.revokeObjectURL(objUrl);
     };
-  }, [hasCustomLogo, revision]);
+  }, [hasCustomLogo, revision, customLogoUrl]);
 
   return logoSrc;
 }

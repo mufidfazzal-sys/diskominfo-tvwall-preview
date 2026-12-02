@@ -39,6 +39,9 @@ interface AdminPlaylistManagerProps {
   onToggleItem: (item: WallItem) => void;
   onDeleteItem: (item: WallItem) => void;
   onChangeDisplaySettings: (patch: Partial<WallSettings>) => void;
+  onUploadCloudFile?: (
+    file: File
+  ) => Promise<{ url?: string; skipped?: boolean; error?: string }>;
 }
 
 export function AdminPlaylistManager({
@@ -55,6 +58,7 @@ export function AdminPlaylistManager({
   onToggleItem,
   onDeleteItem,
   onChangeDisplaySettings,
+  onUploadCloudFile,
 }: AdminPlaylistManagerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [urlTitle, setUrlTitle] = useState<string>("");
@@ -68,6 +72,8 @@ export function AdminPlaylistManager({
     setUploadStatus(null);
     const added: WallItem[] = [];
     const rejected: string[] = [];
+    let cloudUploadedCount = 0;
+    let blobMissingNotice = false;
 
     for (const file of Array.from(files)) {
       const kind = detectMediaKind(file);
@@ -77,12 +83,26 @@ export function AdminPlaylistManager({
       }
       const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       await saveBinaryFile(id, file);
+
+      let cloudUrl: string | undefined;
+      if (onUploadCloudFile) {
+        setUploadStatus(`Mengunggah "${file.name}" ke Cloud Storage...`);
+        const cloudRes = await onUploadCloudFile(file);
+        if (cloudRes.url) {
+          cloudUrl = cloudRes.url;
+          cloudUploadedCount += 1;
+        } else if (cloudRes.skipped) {
+          blobMissingNotice = true;
+        }
+      }
+
       added.push({
         id,
         name: file.name,
         kind,
         mimeType: file.type || "application/octet-stream",
         sizeBytes: file.size,
+        cloudUrl,
         enabled: true,
         createdAt: Date.now(),
       });
@@ -90,7 +110,19 @@ export function AdminPlaylistManager({
 
     if (added.length > 0) {
       onAddItems(added);
-      setUploadStatus(`${added.length} berkas berhasil ditambahkan & siap dipratinjau.`);
+      if (cloudUploadedCount > 0) {
+        setUploadStatus(
+          `${added.length} berkas tersimpan & terunggah ke Cloud (siap tampil di Smart TV LG).`
+        );
+      } else if (blobMissingNotice) {
+        setUploadStatus(
+          `${added.length} berkas tersimpan lokal di browser ini (tambahkan Vercel Blob agar file upload bisa tampil di Smart TV LG).`
+        );
+      } else {
+        setUploadStatus(
+          `${added.length} berkas berhasil ditambahkan & siap dipratinjau.`
+        );
+      }
     }
     if (rejected.length > 0) {
       setUploadStatus(`Format tidak didukung: ${rejected.join(", ")}.`);
