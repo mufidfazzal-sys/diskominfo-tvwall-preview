@@ -31,7 +31,8 @@ function getRedisCreds(): { url: string; token: string } | null {
 
 function isBlobAvailable(): boolean {
   return Boolean(
-    process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
+    process.env.STATE_READ_WRITE_TOKEN?.trim() ||
+      process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
       process.env.BLOB_STORE_ID?.trim()
   );
 }
@@ -102,11 +103,18 @@ export async function loadServerWallState(): Promise<WallState> {
   }
 
   if (caps.storageMode === "vercel-blob") {
+    const privateStateToken = process.env.STATE_READ_WRITE_TOKEN?.trim();
     try {
-      const result = await getBlob(BLOB_STATE_PATH, {
-        access: "public",
-        useCache: false,
-      });
+      const result = privateStateToken
+        ? await getBlob(BLOB_STATE_PATH, {
+            access: "private",
+            useCache: false,
+            token: privateStateToken,
+          })
+        : await getBlob(BLOB_STATE_PATH, {
+            access: "public",
+            useCache: false,
+          });
       if (result && result.statusCode === 200) {
         const raw = await new Response(result.stream).text();
         const parsed = WallStateSchema.safeParse(JSON.parse(raw));
@@ -153,13 +161,24 @@ export async function saveServerWallState(state: WallState): Promise<WallState> 
   }
 
   if (caps.storageMode === "vercel-blob") {
-    await putBlob(BLOB_STATE_PATH, JSON.stringify(nextState), {
-      access: "public",
-      allowOverwrite: true,
-      addRandomSuffix: false,
-      contentType: "application/json",
-      cacheControlMaxAge: 1,
-    });
+    const privateStateToken = process.env.STATE_READ_WRITE_TOKEN?.trim();
+    if (privateStateToken) {
+      await putBlob(BLOB_STATE_PATH, JSON.stringify(nextState), {
+        access: "private",
+        allowOverwrite: true,
+        addRandomSuffix: false,
+        contentType: "application/json",
+        token: privateStateToken,
+      });
+    } else {
+      await putBlob(BLOB_STATE_PATH, JSON.stringify(nextState), {
+        access: "public",
+        allowOverwrite: true,
+        addRandomSuffix: false,
+        contentType: "application/json",
+        cacheControlMaxAge: 1,
+      });
+    }
     return nextState;
   }
 

@@ -12,7 +12,7 @@ import {
   subscribeWallUpdates,
 } from "@/lib/wallStore";
 
-const REMOTE_POLL_INTERVAL_MS = 4000;
+const REMOTE_POLL_INTERVAL_MS = 8000;
 
 export function TvWallStageView() {
   const [state, setState] = useState<WallState>(() => getInitialWallState());

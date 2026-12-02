@@ -24,8 +24,8 @@ export async function GET(req: Request) {
   const headers: Record<string, string> = fresh
     ? { "Cache-Control": "private, no-store" }
     : {
-        "Cache-Control": "public, max-age=0, s-maxage=2, stale-while-revalidate=3",
-        "CDN-Cache-Control": "public, s-maxage=2, stale-while-revalidate=3",
+        "Cache-Control": "public, max-age=0, s-maxage=5, stale-while-revalidate=5",
+        "CDN-Cache-Control": "public, s-maxage=5, stale-while-revalidate=5",
       };
 
   return NextResponse.json(
