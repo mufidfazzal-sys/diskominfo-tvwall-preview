@@ -18,3 +18,4 @@
 | `restore-verified-v13` | `f532460` | 2026-12-02 | Tambah pengaturan besar/kecil tampilan di layar (`displayScalePct` `70%–125%` + preset `85%/95%/100%/115%`) di `/admin` & `WallFrameShell` | `git reset --hard f532460` |
 | `restore-verified-v14` | `f62bf7e` | 2026-12-02 | Upgrade ke Next.js Hybrid + Upstash Redis & Vercel Blob (`/api/wall-state/`, `/api/admin-auth/`, `/api/blob-token/`) untuk sinkronisasi lintas perangkat Laptop/HP -> Smart TV LG | `git reset --hard f62bf7e` |
 | `restore-verified-v15` | `20bb473` | 2026-12-02 | Provision & hubungkan Vercel Blob store `diskominfo-tvwall-blob` (`sin1`) + state JSON cloud sync otomatis di Vercel | `git reset --hard 20bb473` |
+| `restore-verified-v16` | `98610a8` | 2026-12-02 | Tambah private Blob store `diskominfo-tvwall-state` (`STATE_READ_WRITE_TOKEN` + `useCache: false`) agar read/write cloud sinkron instan tanpa delay CDN 60s | `git reset --hard 98610a8` |
