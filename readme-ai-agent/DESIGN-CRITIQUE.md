@@ -56,3 +56,7 @@
 ## 14. Verifikasi Sinkronisasi Lintas Perangkat & Keamanan API (`v14`)
 - **Uji Keamanan & API (`127.0.0.1:3055`):** `GET /api/wall-state/` (`adminPin` kosong `True`, nol leak password), `POST /api/wall-state/` tanpa/salah PIN -> `401`, `POST /api/admin-auth/` salah -> `401` / benar `"maszen"` -> `200 ok: True`.
 - **Simulasi Smart TV LG Terpisah (`qa-admin-cloud-sync.webp`, `qa-tvwall-cloud-sync85.webp`):** Edit `85% Kecil` di `/admin/`, lalu hapus `localStorage` & `IndexedDB` di `/` + reload -> `/` otomatis memuat `data-tv-scale="85"` dari server dalam `<2 detik`.
+
+## 15. Verifikasi Produksi Live Vercel Blob (`v16`)
+- **Infrastruktur Cloud Aktif:** `diskominfo-tvwall-blob` (public media, `sin1`) + `diskominfo-tvwall-state` (private state JSON `STATE_READ_WRITE_TOKEN`, `sin1`) terhubung ke `https://diskominfo-tvwall-preview.vercel.app`.
+- **Uji Roundtrip Live Produksi (`https://diskominfo-tvwall-preview.vercel.app/api/wall-state/`):** `POST` ubah `displayScalePct: 90` -> `GET ?fresh=1` langsung cocok (`True`, `updatedAt: 1796197030052`), lalu pulihkan ke `100` (`True`, `storageMode: "vercel-blob"`, `blobConfigured: true`).
