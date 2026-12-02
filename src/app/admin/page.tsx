@@ -684,6 +684,80 @@ export default function AdminContentPage() {
                   </select>
                 </div>
 
+                <div className="rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="display-scale-range"
+                      className="text-xs font-semibold text-[var(--color-ink-2)]"
+                    >
+                      Besar / Kecil Tampilan di Layar
+                    </label>
+                    <span className="font-mono-num rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-2.5 py-0.5 text-xs font-bold text-[var(--color-accent)]">
+                      {state.settings.displayScalePct ?? 100}%
+                    </span>
+                  </div>
+                  <input
+                    id="display-scale-range"
+                    type="range"
+                    min={70}
+                    max={125}
+                    step={1}
+                    value={state.settings.displayScalePct ?? 100}
+                    onChange={(e) =>
+                      updateSettingsLocal({
+                        displayScalePct: Number(e.target.value),
+                      })
+                    }
+                    onMouseUp={(e) =>
+                      void handleChangeDisplaySettings({
+                        displayScalePct: Number(
+                          (e.target as HTMLInputElement).value
+                        ),
+                      })
+                    }
+                    onTouchEnd={(e) =>
+                      void handleChangeDisplaySettings({
+                        displayScalePct: Number(
+                          (e.target as HTMLInputElement).value
+                        ),
+                      })
+                    }
+                    className="mt-2.5 h-2 w-full cursor-pointer accent-[var(--color-accent)]"
+                  />
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {[
+                      { val: 85, label: "85% Kecil" },
+                      { val: 95, label: "95% Aman TV" },
+                      { val: 100, label: "100% Normal" },
+                      { val: 115, label: "115% Besar" },
+                    ].map((preset) => {
+                      const active =
+                        (state.settings.displayScalePct ?? 100) === preset.val;
+                      return (
+                        <button
+                          key={preset.val}
+                          type="button"
+                          onClick={() =>
+                            void handleChangeDisplaySettings({
+                              displayScalePct: preset.val,
+                            })
+                          }
+                          className={`min-h-[36px] whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors ${
+                            active
+                              ? "border-[var(--color-accent)] bg-[var(--color-accent-wash)] text-[var(--color-accent)]"
+                              : "border-[var(--color-rule)] bg-[var(--color-paper-2)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-muted)]">
+                    Perkecil (&lt;100%) jika tepi Smart TV terpotong, atau perbesar (&gt;100%) agar tampilan di layar besar lebih jelas.
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-xs font-semibold text-[var(--color-ink)]">
                     <span>Tampilkan Header</span>

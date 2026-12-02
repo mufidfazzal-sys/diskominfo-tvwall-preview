@@ -87,6 +87,10 @@ function normalizeSettings(raw?: Partial<WallSettings>): WallSettings {
   if (!raw?.adminPin || !raw.adminPin.trim()) {
     merged.adminPin = DEFAULT_SETTINGS.adminPin;
   }
+  const rawScale = Number(merged.displayScalePct);
+  merged.displayScalePct = Number.isFinite(rawScale)
+    ? Math.min(125, Math.max(70, Math.round(rawScale)))
+    : 100;
   if (
     raw?.footerText ===
     "Dinas Komunikasi dan Informatika Kota Surabaya: Sistem TV Wall & Pratinjau Media"

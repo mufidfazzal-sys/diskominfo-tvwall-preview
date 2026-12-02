@@ -76,6 +76,7 @@ export interface WallSettings {
   hasCustomLogo: boolean;
   wallAccentPreset: WallAccentPreset;
   headerSize: HeaderSizePreset;
+  displayScalePct: number;
   wallTemplate: WallTemplatePreset;
   hasCustomFrame: boolean;
   customFrameKind: CustomFrameKind;
@@ -127,6 +128,7 @@ export const DEFAULT_SETTINGS: WallSettings = {
   hasCustomLogo: false,
   wallAccentPreset: "midnight",
   headerSize: "normal",
+  displayScalePct: 100,
   wallTemplate: "official-frame",
   hasCustomFrame: false,
   customFrameKind: "image",

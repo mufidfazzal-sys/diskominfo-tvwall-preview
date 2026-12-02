@@ -49,3 +49,6 @@
 ## 12. Vision QA & Audit Kompatibilitas Smart TV LG webOS (`v12`)
 - **Audit Output Build (`out/_next/static/css/0f617c9d50f47f61.css`):** `@layer: 0`, `oklch(: 0`, `100vh: 1`, `--tw-border-style:solid: 1`, `-webkit-hyphens: 0`; chunk app `/` bebas `??` dan `?.`.
 - **Inspeksi Visual Chrome (`qa-tvwall-lg-home.webp`, `qa-admin-unlocked-fix.webp`):** `/` (`1350x689`, `headerH: 73`, `stageH: 616`, `scrollW: 1350`, `imgsOk: true`) dan `/admin/` (`wrappedBtns: []`, `hasSaveBtn: true`, `imgsOk: true`) tampil presisi tanpa overflow atau glitch.
+
+## 13. Vision QA Pengaturan Besar / Kecil Tampilan Layar (`v13`)
+- **Uji Interaktif Chrome (`qa-admin-scale85.webp`, `qa-home-scale85.webp`, `qa-home-scale115.webp`):** Klik preset `85% Kecil` mengecilkan seluruh stage TV Wall simetris di tengah (`data-tv-scale="85"`), sedangkan `115% Besar` memperbesar elemen tanpa memotong header atau media (`data-tv-scale="115"`, `1350x689`).

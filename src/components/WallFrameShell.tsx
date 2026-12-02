@@ -132,18 +132,42 @@ export function WallFrameShell({
   const isAuditoriumGold = template === "auditorium-gold";
   const isCommandCenter = template === "command-center";
 
+  const scalePct = Math.min(
+    125,
+    Math.max(70, Math.round(settings.displayScalePct ?? 100))
+  );
+  const scaleRatio = scalePct / 100;
+  const invSize = scaleRatio > 1 ? `${(100 / scaleRatio).toFixed(4)}%` : "100%";
+  const frameScaleStyle: CSSProperties | undefined =
+    scalePct === 100
+      ? undefined
+      : {
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          width: invSize,
+          height: invSize,
+          transform: `translate(-50%, -50%) scale(${scaleRatio})`,
+          transformOrigin: "center center",
+        };
+
   return (
     <div
-      className={`relative flex flex-col overflow-hidden bg-[var(--stage-bg)] text-[var(--stage-ink)] ${
+      className={`overflow-hidden bg-[var(--stage-bg)] text-[var(--stage-ink)] ${
         fullViewport
           ? "tv-wall-viewport"
-          : "aspect-video w-full rounded-2xl border border-[var(--stage-rule)] shadow-lg"
-      } ${
-        isAuditoriumGold
-          ? "ring-2 ring-inset ring-[var(--stage-gold)]/70"
-          : ""
+          : "relative aspect-video w-full rounded-2xl border border-[var(--stage-rule)] shadow-lg"
       }`}
     >
+      <div
+        data-tv-scale={scalePct}
+        style={frameScaleStyle}
+        className={`relative flex h-full w-full flex-col overflow-hidden bg-[var(--stage-bg)] text-[var(--stage-ink)] ${
+          isAuditoriumGold
+            ? "ring-2 ring-inset ring-[var(--stage-gold)]/70"
+            : ""
+        }`}
+      >
       {settings.showHeader && (
         <div
           className={
@@ -246,6 +270,7 @@ export function WallFrameShell({
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }
