@@ -648,9 +648,11 @@ export default function AdminContentPage() {
                   ? capabilities.blobConfigured
                     ? "Sinkronisasi Cloud Aktif (Upstash Redis + Vercel Blob) · Perubahan dari HP/Laptop otomatis tampil di Smart TV LG (±4 detik)."
                     : "Sinkronisasi Cloud Aktif (Upstash Redis) · Pengaturan, skala, ticker, & Link YouTube/URL langsung sinkron ke Smart TV LG. Tambahkan Vercel Blob di Storage jika ingin upload video/gambar lokal."
-                  : capabilities.storageMode === "local-file"
-                    ? "Sinkronisasi Server Lokal Aktif · Semua perangkat dalam satu Wi-Fi/jaringan lokal otomatis sinkron."
-                    : "Cloud Redis Belum Terhubung di Vercel: Buka Dashboard Vercel -> Storage -> Create Upstash Redis -> Connect ke project ini agar edit di Laptop/HP tampil di Smart TV LG."}
+                  : capabilities.storageMode === "vercel-blob"
+                    ? "Sinkronisasi Cloud Aktif (Vercel Blob · Singapura) · Pengaturan, skala, ticker, Link YouTube/URL, & unggahan berkas langsung sinkron ke Smart TV LG (±4 detik)."
+                    : capabilities.storageMode === "local-file"
+                      ? "Sinkronisasi Server Lokal Aktif · Semua perangkat dalam satu Wi-Fi/jaringan lokal otomatis sinkron."
+                      : "Cloud Storage Belum Terhubung di Vercel: Hubungkan Vercel Blob atau Upstash Redis di Dashboard Vercel -> Storage agar edit di Laptop/HP tampil di Smart TV LG."}
               </span>
             </div>
           </div>

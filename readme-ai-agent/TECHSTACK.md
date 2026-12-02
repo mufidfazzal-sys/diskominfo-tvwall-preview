@@ -1,7 +1,7 @@
 # Tech Stack & Architectural Decisions (`TECHSTACK.md`)
 
 ## Stack Terpilih (Terkonfirmasi User)
-- **Opsi 2: Next.js 15 App Router Hybrid (`/api/wall-state`, `/api/admin-auth`, `/api/blob-token`)** — mendukung sinkronisasi lintas perangkat (Laptop/HP `/admin` -> Smart TV LG `/`) via **Upstash Redis REST + Vercel Blob**, dengan fallback lokal `.data/` untuk server LAN & `IndexedDB` + `BroadcastChannel` untuk 1 laptop HDMI.
+- **Opsi 2: Next.js 15 App Router Hybrid (`/api/wall-state`, `/api/admin-auth`, `/api/blob-token`)** — mendukung sinkronisasi lintas perangkat (Laptop/HP `/admin` -> Smart TV LG `/`) via **Vercel Blob (`diskominfo-tvwall-blob` · `sin1`)** dan opsional **Upstash Redis REST**, dengan fallback lokal `.data/` untuk server LAN & `IndexedDB` + `BroadcastChannel` untuk 1 laptop HDMI.
 - **UI & Ikon:** Tailwind CSS v4 + OKLCH tokens (`Cobalt Resmi` + `Midnight TV Wall`) + `lucide-react` eksklusif.
 - **Pratinjau Format Lokal (Client-Side):**
   - Video & Gambar: HTML5 `<video>` & `<img>`

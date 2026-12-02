@@ -10,7 +10,7 @@ import {
 export interface CloudCapabilitiesSnapshot {
   redisConfigured: boolean;
   blobConfigured: boolean;
-  storageMode: "upstash-redis" | "local-file" | "unconfigured";
+  storageMode: "upstash-redis" | "vercel-blob" | "local-file" | "unconfigured";
   envAdminLock: boolean;
 }
 

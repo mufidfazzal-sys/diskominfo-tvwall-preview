@@ -1,16 +1,18 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { get as getBlob, put as putBlob } from "@vercel/blob";
 import type { WallState } from "@/lib/types";
 import { getDefaultWallState, WallStateSchema } from "./wallSchema";
 
 const REDIS_STATE_KEY = "diskominfo:tvwall:state:v1";
+const BLOB_STATE_PATH = "diskominfo-tvwall/state.json";
 const LOCAL_DATA_FILE = path.join(process.cwd(), ".data", "tvwall-state.json");
 
 export interface CloudCapabilities {
   redisConfigured: boolean;
   blobConfigured: boolean;
-  storageMode: "upstash-redis" | "local-file" | "unconfigured";
+  storageMode: "upstash-redis" | "vercel-blob" | "local-file" | "unconfigured";
   envAdminLock: boolean;
 }
 
@@ -27,15 +29,24 @@ function getRedisCreds(): { url: string; token: string } | null {
   return { url: url.replace(/\/+$/, ""), token };
 }
 
+function isBlobAvailable(): boolean {
+  return Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
+      process.env.BLOB_STORE_ID?.trim()
+  );
+}
+
 export function getCloudCapabilities(): CloudCapabilities {
   const redisConfigured = Boolean(getRedisCreds());
-  const blobConfigured = Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+  const blobConfigured = isBlobAvailable();
   const isVercel = Boolean(process.env.VERCEL);
   const storageMode = redisConfigured
     ? "upstash-redis"
-    : isVercel
-      ? "unconfigured"
-      : "local-file";
+    : blobConfigured
+      ? "vercel-blob"
+      : isVercel
+        ? "unconfigured"
+        : "local-file";
 
   return {
     redisConfigured,
@@ -90,6 +101,25 @@ export async function loadServerWallState(): Promise<WallState> {
     return getDefaultWallState();
   }
 
+  if (caps.storageMode === "vercel-blob") {
+    try {
+      const result = await getBlob(BLOB_STATE_PATH, {
+        access: "public",
+        useCache: false,
+      });
+      if (result && result.statusCode === 200) {
+        const raw = await new Response(result.stream).text();
+        const parsed = WallStateSchema.safeParse(JSON.parse(raw));
+        if (parsed.success) {
+          return parsed.data;
+        }
+      }
+    } catch (err) {
+      console.error("[cloudWallStore] Blob read error:", err);
+    }
+    return getDefaultWallState();
+  }
+
   if (caps.storageMode === "local-file") {
     try {
       const raw = await fs.readFile(LOCAL_DATA_FILE, "utf8");
@@ -119,6 +149,17 @@ export async function saveServerWallState(state: WallState): Promise<WallState> 
       REDIS_STATE_KEY,
       JSON.stringify(nextState),
     ]);
+    return nextState;
+  }
+
+  if (caps.storageMode === "vercel-blob") {
+    await putBlob(BLOB_STATE_PATH, JSON.stringify(nextState), {
+      access: "public",
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType: "application/json",
+      cacheControlMaxAge: 1,
+    });
     return nextState;
   }
 

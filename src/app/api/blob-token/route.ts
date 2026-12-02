@@ -21,7 +21,10 @@ const ALLOWED_BLOB_TYPES = [
 ];
 
 export async function POST(request: Request): Promise<NextResponse> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
+  if (
+    !process.env.BLOB_READ_WRITE_TOKEN?.trim() &&
+    !process.env.BLOB_STORE_ID?.trim()
+  ) {
     return NextResponse.json(
       {
         error:
