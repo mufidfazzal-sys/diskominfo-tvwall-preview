@@ -72,7 +72,7 @@ export function TvWallStageView() {
   ]);
 
   return (
-    <main className="h-dvh w-screen overflow-hidden bg-[var(--stage-bg)]">
+    <main className="tv-wall-viewport bg-[var(--stage-bg)]">
       <WallFrameShell
         activeItem={activeItem}
         settings={state.settings}

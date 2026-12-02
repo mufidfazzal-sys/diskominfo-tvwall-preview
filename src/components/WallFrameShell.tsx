@@ -136,7 +136,7 @@ export function WallFrameShell({
     <div
       className={`relative flex flex-col overflow-hidden bg-[var(--stage-bg)] text-[var(--stage-ink)] ${
         fullViewport
-          ? "h-dvh w-screen"
+          ? "tv-wall-viewport"
           : "aspect-video w-full rounded-2xl border border-[var(--stage-rule)] shadow-lg"
       } ${
         isAuditoriumGold
@@ -148,8 +148,8 @@ export function WallFrameShell({
         <div
           className={
             isOverlayHeader
-              ? "pointer-events-none absolute inset-x-0 top-0 z-10 opacity-95 backdrop-blur-md"
-              : "relative z-10"
+              ? "tv-wall-overlay-header opacity-95 backdrop-blur-md"
+              : "relative z-10 shrink-0"
           }
         >
           <DiskominfoFrameHeader settings={settings} compact={compact} />
@@ -158,25 +158,17 @@ export function WallFrameShell({
 
       <div
         className={`relative min-h-0 flex-1 overflow-hidden ${
-          isStudioInset
-            ? compact
-              ? "bg-gradient-to-b from-[#0C1424] to-[#080C14] p-2.5"
-              : "bg-gradient-to-b from-[#0C1424] to-[#080C14] p-4 sm:p-6"
-            : isAuditoriumGold
-              ? compact
-                ? "p-1.5"
-                : "p-3 sm:p-4"
-              : ""
+          isStudioInset ? "bg-gradient-to-b from-[#0C1424] to-[#080C14]" : ""
         }`}
       >
         <div
-          className={`relative h-full w-full overflow-hidden ${
+          className={
             isStudioInset
-              ? "rounded-xl border border-white/15 shadow-2xl"
+              ? `absolute ${compact ? "inset-2.5" : "inset-4 sm:inset-6"} overflow-hidden rounded-xl border border-white/15 shadow-2xl`
               : isAuditoriumGold
-                ? "rounded-lg border border-[var(--stage-gold)]/50"
-                : ""
-          }`}
+                ? `absolute ${compact ? "inset-1.5" : "inset-3 sm:inset-4"} overflow-hidden rounded-lg border border-[var(--stage-gold)]/50`
+                : "tv-wall-stage-abs"
+          }
         >
           <MediaStageRenderer
             item={activeItem}
@@ -199,7 +191,7 @@ export function WallFrameShell({
 
       {tickerVisible && (
         <div
-          className={`relative z-10 flex items-stretch overflow-hidden border-t ${theme.bar}`}
+          className={`relative z-10 flex shrink-0 items-stretch overflow-hidden border-t ${theme.bar}`}
         >
           {settings.tickerShowLabel !== false && (
             <div
@@ -218,8 +210,8 @@ export function WallFrameShell({
                 style={{ "--tv-ticker-dur": `${speedSec}s` } as CSSProperties}
                 className={`${trackCls} font-semibold ${theme.text}`}
               >
-                <span className="pr-16">{ticker}</span>
-                <span className="pr-16" aria-hidden="true">
+                <span className="inline-block pr-16">{ticker}</span>
+                <span className="inline-block pr-16" aria-hidden="true">
                   {ticker}
                 </span>
               </div>
@@ -232,7 +224,7 @@ export function WallFrameShell({
       {settings.hasCustomFrame && customFrameSrc && (
         <div
           style={{ opacity: frameOpacity }}
-          className={`pointer-events-none absolute inset-0 z-20 overflow-hidden ${frameBlendCls}`}
+          className={`pointer-events-none absolute top-0 right-0 bottom-0 left-0 z-20 overflow-hidden ${frameBlendCls}`}
           aria-hidden="true"
         >
           {settings.customFrameKind === "video" ? (

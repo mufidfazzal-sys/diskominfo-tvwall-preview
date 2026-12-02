@@ -162,7 +162,7 @@ export function MediaStageRenderer({
 
   if (loading) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--stage-bg)] p-6 text-[var(--stage-ink)]">
+      <div className="tv-stack-gap flex h-full w-full flex-col items-center justify-center bg-[var(--stage-bg)] p-6 text-[var(--stage-ink)]">
         <Loader2 className="h-7 w-7 animate-spin text-[var(--stage-accent)]" />
         <p className="text-sm text-[var(--stage-muted)]">
           {cleanDisplay
@@ -175,7 +175,7 @@ export function MediaStageRenderer({
 
   if (errorMsg) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--stage-bg)] p-6 text-center text-[var(--stage-ink)]">
+      <div className="tv-stack-gap flex h-full w-full flex-col items-center justify-center bg-[var(--stage-bg)] p-6 text-center text-[var(--stage-ink)]">
         <FileWarning className="h-8 w-8 text-[var(--stage-gold)]" />
         <p className="max-w-md text-sm text-[var(--stage-muted)]">{errorMsg}</p>
       </div>
@@ -196,12 +196,12 @@ export function MediaStageRenderer({
       <div
         key={stageKey}
         style={transStyle}
-        className={`${transClass} relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--stage-bg)]`}
+        className={`${transClass} relative h-full w-full overflow-hidden bg-[var(--stage-bg)]`}
       >
         <img
           src={blobUrl}
           alt={item.name}
-          className={`h-full w-full ${fitClass}`}
+          className={`tv-media-fill ${fitClass}`}
         />
       </div>
     );
@@ -212,7 +212,7 @@ export function MediaStageRenderer({
       <div
         key={stageKey}
         style={transStyle}
-        className={`${transClass} relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--stage-bg)]`}
+        className={`${transClass} relative h-full w-full overflow-hidden bg-[var(--stage-bg)]`}
       >
         <video
           key={`${item.id}-${settings.videoLoop}-${settings.videoMuted}-${cleanDisplay}`}
@@ -222,7 +222,7 @@ export function MediaStageRenderer({
           playsInline
           loop={settings.videoLoop}
           muted={settings.videoMuted}
-          className={`h-full w-full ${fitClass}`}
+          className={`tv-media-fill ${fitClass}`}
         />
       </div>
     );
@@ -504,15 +504,15 @@ export function MediaStageRenderer({
         )}
 
         {resolved.mode === "image" ? (
-          <div className="relative flex h-full w-full flex-1 items-center justify-center overflow-hidden bg-[var(--stage-bg)]">
+          <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[var(--stage-bg)]">
             <img
               src={resolved.src}
               alt={item.name}
-              className={`h-full w-full ${fitClass}`}
+              className={`tv-media-fill ${fitClass}`}
             />
           </div>
         ) : resolved.mode === "video" ? (
-          <div className="relative flex h-full w-full flex-1 items-center justify-center overflow-hidden bg-[var(--stage-bg)]">
+          <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[var(--stage-bg)]">
             <video
               key={`${resolved.src}-${settings.videoLoop}-${settings.videoMuted}-${cleanDisplay}`}
               src={resolved.src}
@@ -521,7 +521,7 @@ export function MediaStageRenderer({
               playsInline
               loop={settings.videoLoop}
               muted={settings.videoMuted}
-              className={`h-full w-full ${fitClass}`}
+              className={`tv-media-fill ${fitClass}`}
             />
           </div>
         ) : (

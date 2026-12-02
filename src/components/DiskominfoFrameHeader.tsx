@@ -18,6 +18,7 @@ const PRESET_HEADER_CLASSES: Record<WallSettings["wallAccentPreset"], string> = 
 interface HeaderSizeTokens {
   pad: string;
   logo: string;
+  logoPx: number;
   stagePad: string;
   title: string;
   subtitle: string;
@@ -29,6 +30,7 @@ const FULL_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
   compact: {
     pad: "px-5 py-1.5",
     logo: "h-7 w-7",
+    logoPx: 28,
     stagePad: "p-0.5",
     title: "text-xs sm:text-sm",
     subtitle: "text-[11px]",
@@ -38,6 +40,7 @@ const FULL_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
   normal: {
     pad: "px-6 py-3",
     logo: "h-10 w-10",
+    logoPx: 40,
     stagePad: "p-1",
     title: "text-sm sm:text-base",
     subtitle: "text-xs",
@@ -47,6 +50,7 @@ const FULL_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
   large: {
     pad: "px-8 py-4",
     logo: "h-14 w-14",
+    logoPx: 56,
     stagePad: "p-1.5",
     title: "text-lg sm:text-xl",
     subtitle: "text-sm",
@@ -59,6 +63,7 @@ const COMPACT_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
   compact: {
     pad: "px-3 py-1",
     logo: "h-6 w-6",
+    logoPx: 24,
     stagePad: "p-0.5",
     title: "text-[11px]",
     subtitle: "text-[10px]",
@@ -68,6 +73,7 @@ const COMPACT_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
   normal: {
     pad: "px-4 py-2",
     logo: "h-8 w-8",
+    logoPx: 32,
     stagePad: "p-0.5",
     title: "text-xs sm:text-sm",
     subtitle: "text-[11px]",
@@ -77,6 +83,7 @@ const COMPACT_SIZE_MAP: Record<HeaderSizePreset, HeaderSizeTokens> = {
   large: {
     pad: "px-4 py-3",
     logo: "h-11 w-11",
+    logoPx: 44,
     stagePad: "p-1",
     title: "text-sm sm:text-base",
     subtitle: "text-xs",
@@ -96,20 +103,25 @@ export function DiskominfoFrameHeader({
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      const time = new Intl.DateTimeFormat("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      }).format(now);
-      const date = new Intl.DateTimeFormat("id-ID", {
-        weekday: "long",
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }).format(now);
-      setClockLabel(`${time} WIB`);
-      setDateLabel(date);
+      try {
+        const time = new Intl.DateTimeFormat("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        }).format(now);
+        const date = new Intl.DateTimeFormat("id-ID", {
+          weekday: "long",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }).format(now);
+        setClockLabel(`${time} WIB`);
+        setDateLabel(date);
+      } catch {
+        setClockLabel(`${now.toLocaleTimeString("en-GB", { hour12: false })} WIB`);
+        setDateLabel(now.toDateString());
+      }
     };
 
     updateClock();
@@ -125,14 +137,16 @@ export function DiskominfoFrameHeader({
 
   return (
     <header
-      className={`flex items-center justify-between gap-3 border-b text-[var(--stage-ink)] ${headerPresetCls} ${sz.pad}`}
+      className={`tv-header-row flex items-center justify-between border-b text-[var(--stage-ink)] ${headerPresetCls} ${sz.pad}`}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="tv-header-row flex min-w-0 flex-1 items-center">
         <div className={`tv-logo-stage shrink-0 ${sz.stagePad}`}>
           <span className="tv-logo-aura" aria-hidden="true" />
           <img
             src={logoSrc}
             alt={`Lambang ${settings.orgSubtitle}`}
+            width={sz.logoPx}
+            height={sz.logoPx}
             className={`tv-logo-emblem ${sz.logo} object-contain`}
           />
           <span className="tv-logo-sheen" aria-hidden="true" />

@@ -45,3 +45,7 @@
 
 ## 11. Vision QA 5 Template & Custom Frame Overlay PNG/MOV (`v10`)
 - **Uji Live Chrome (`qa-admin-templates.webp`, `qa-home-template-frame.webp`):** Template `Komando Siku` + upload frame PNG transparan (`frame-uji.png`) langsung melapisi `/` (`hasCustomOverlayImg: true`, `hasCornerBrackets: 2`, `overflow: false`).
+
+## 12. Vision QA & Audit Kompatibilitas Smart TV LG webOS (`v12`)
+- **Audit Output Build (`out/_next/static/css/0f617c9d50f47f61.css`):** `@layer: 0`, `oklch(: 0`, `100vh: 1`, `--tw-border-style:solid: 1`, `-webkit-hyphens: 0`; chunk app `/` bebas `??` dan `?.`.
+- **Inspeksi Visual Chrome (`qa-tvwall-lg-home.webp`, `qa-admin-unlocked-fix.webp`):** `/` (`1350x689`, `headerH: 73`, `stageH: 616`, `scrollW: 1350`, `imgsOk: true`) dan `/admin/` (`wrappedBtns: []`, `hasSaveBtn: true`, `imgsOk: true`) tampil presisi tanpa overflow atau glitch.
