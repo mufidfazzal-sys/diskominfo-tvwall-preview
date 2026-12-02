@@ -34,6 +34,7 @@ interface AdminPlaylistManagerProps {
   onPushToWall: (id: string) => void;
   onAddItems: (newItems: WallItem[]) => void;
   onUpdateItem: (id: string, patch: Partial<WallItem>) => void;
+  onCommitItemEdits?: () => void;
   onMoveItem: (idx: number, dir: -1 | 1) => void;
   onToggleItem: (item: WallItem) => void;
   onDeleteItem: (item: WallItem) => void;
@@ -49,6 +50,7 @@ export function AdminPlaylistManager({
   onPushToWall,
   onAddItems,
   onUpdateItem,
+  onCommitItemEdits,
   onMoveItem,
   onToggleItem,
   onDeleteItem,
@@ -301,6 +303,12 @@ export function AdminPlaylistManager({
             type="text"
             value={urlTitle}
             onChange={(e) => setUrlTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAddUrl();
+              }
+            }}
             placeholder="Label URL (opsional)"
             className="min-h-[44px] rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)] sm:col-span-4"
           />
@@ -310,6 +318,12 @@ export function AdminPlaylistManager({
             onChange={(e) => {
               setUrlInput(e.target.value);
               if (urlError) setUrlError(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAddUrl();
+              }
             }}
             placeholder="https://www.youtube.com/watch?v=... atau https://..."
             className="min-h-[44px] rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)] sm:col-span-5"
@@ -363,6 +377,7 @@ export function AdminPlaylistManager({
                   type="text"
                   value={item.name}
                   onChange={(e) => onUpdateItem(item.id, { name: e.target.value })}
+                  onBlur={() => onCommitItemEdits?.()}
                   aria-label={`Judul item ${idx + 1}`}
                   className="min-h-[40px] min-w-0 flex-1 rounded border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-2.5 text-sm font-semibold text-[var(--color-ink)]"
                 />
@@ -451,6 +466,7 @@ export function AdminPlaylistManager({
                       onChange={(e) =>
                         onUpdateItem(item.id, { url: e.target.value })
                       }
+                      onBlur={() => onCommitItemEdits?.()}
                       aria-label={`URL untuk ${item.name}`}
                       placeholder="https://..."
                       className="min-h-[36px] w-56 rounded border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-2 text-xs text-[var(--color-ink)]"
@@ -469,6 +485,7 @@ export function AdminPlaylistManager({
                           durationSec: val > 0 ? val : undefined,
                         });
                       }}
+                      onBlur={() => onCommitItemEdits?.()}
                       placeholder={`${settings.autoRotateSec || 15}`}
                       className="font-mono-num min-h-[36px] w-16 rounded border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-2 text-xs font-semibold text-[var(--color-ink)]"
                     />

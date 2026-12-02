@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowLeft,
   Check,
   Lock,
@@ -49,10 +50,24 @@ export default function AdminContentPage() {
   const [frameRevision, setFrameRevision] = useState<number>(0);
   const [previewId, setPreviewId] = useState<string>("");
   const [transitionKey, setTransitionKey] = useState<number>(0);
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState<{
+    ok: boolean;
+    text: string;
+    ts: number;
+  } | null>(null);
+  const [pinConfigError, setPinConfigError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const stateRef = useRef<WallState>(state);
   stateRef.current = state;
+
+  useEffect(() => {
+    if (!saveNotice) return;
+    const timer = window.setTimeout(() => {
+      setSaveNotice((curr) => (curr && curr.ts === saveNotice.ts ? null : curr));
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [saveNotice]);
 
   useEffect(() => {
     void loadWallState().then((s) => {
@@ -76,11 +91,20 @@ export default function AdminContentPage() {
     [state.items, previewId, state.activeId]
   );
 
+  const notify = (ok: boolean, text: string) => {
+    setSaveNotice({ ok, text, ts: Date.now() });
+  };
+
   const commitAndNotify = async (next: WallState, msg: string) => {
     stateRef.current = next;
     setState(next);
-    await persistAndBroadcastState(next);
-    setSaveMessage(msg);
+    const res = await persistAndBroadcastState(next);
+    if (!res.ok) {
+      notify(false, res.error ?? "Gagal menyimpan ke penyimpanan browser.");
+      return false;
+    }
+    notify(true, msg);
+    return true;
   };
 
   const updateSettingsLocal = (patch: Partial<WallSettings>) => {
@@ -94,7 +118,7 @@ export default function AdminContentPage() {
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
-    const expected = state.settings.adminPin || DEFAULT_SETTINGS.adminPin;
+    const expected = stateRef.current.settings.adminPin || DEFAULT_SETTINGS.adminPin;
     if (pinInput.trim() === expected) {
       setUnlocked(true);
       setPinError(null);
@@ -106,47 +130,65 @@ export default function AdminContentPage() {
 
   const handleSaveIdentityAndCopy = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
+
     const trimmedPin = newPin.trim();
     if (trimmedPin.length < 4 || trimmedPin.length > 24) {
-      setSaveMessage(
-        "Password Admin wajib diisi minimal 4 karakter (maksimal 24 karakter)."
-      );
+      const errText =
+        "Password Admin wajib diisi minimal 4 karakter (maksimal 24 karakter).";
+      setPinConfigError(errText);
+      notify(false, errText);
       return;
     }
-    const latest = stateRef.current;
-    const next: WallState = {
-      ...latest,
-      settings: {
-        ...latest.settings,
-        adminPin: trimmedPin,
-      },
-    };
-    await commitAndNotify(
-      next,
-      "Perubahan konten, ukuran header, mode tayang, & password tersimpan."
-    );
+    setPinConfigError(null);
+    setIsSaving(true);
+    try {
+      const latest = stateRef.current;
+      const next: WallState = {
+        ...latest,
+        settings: {
+          ...latest.settings,
+          adminPin: trimmedPin,
+        },
+      };
+      await commitAndNotify(
+        next,
+        "Perubahan konten, tampilan, ticker, & password tersimpan ke TV Wall."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleLogoUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const file = files[0];
     if (!file.type.startsWith("image/")) {
-      setSaveMessage("Logo wajib berformat gambar (SVG, PNG, JPG, atau WebP).");
+      notify(false, "Logo wajib berformat gambar (SVG, PNG, JPG, atau WebP).");
       return;
     }
-    await saveBinaryFile(CUSTOM_LOGO_ID, file);
-    setLogoRevision((r) => r + 1);
-    await commitAndNotify(
-      {
-        ...state,
-        settings: { ...state.settings, hasCustomLogo: true },
-      },
-      "Logo header kustom berhasil diperbarui."
-    );
+    try {
+      await saveBinaryFile(CUSTOM_LOGO_ID, file);
+      setLogoRevision((r) => r + 1);
+      const latest = stateRef.current;
+      await commitAndNotify(
+        {
+          ...latest,
+          settings: { ...latest.settings, hasCustomLogo: true },
+        },
+        "Logo header kustom berhasil diperbarui."
+      );
+    } catch {
+      notify(false, "Gagal menyimpan file logo ke penyimpanan browser.");
+    }
   };
 
   const handleResetLogo = async () => {
-    await deleteBinaryFile(CUSTOM_LOGO_ID);
+    try {
+      await deleteBinaryFile(CUSTOM_LOGO_ID);
+    } catch {
+      // Ignore cleanup error
+    }
     setLogoRevision((r) => r + 1);
     await commitAndNotify(
       {
@@ -158,24 +200,32 @@ export default function AdminContentPage() {
   };
 
   const handleUploadFrame = async (file: File, kind: CustomFrameKind) => {
-    await saveBinaryFile(CUSTOM_FRAME_ID, file);
-    setFrameRevision((r) => r + 1);
-    const latest = stateRef.current;
-    await commitAndNotify(
-      {
-        ...latest,
-        settings: {
-          ...latest.settings,
-          hasCustomFrame: true,
-          customFrameKind: kind,
+    try {
+      await saveBinaryFile(CUSTOM_FRAME_ID, file);
+      setFrameRevision((r) => r + 1);
+      const latest = stateRef.current;
+      await commitAndNotify(
+        {
+          ...latest,
+          settings: {
+            ...latest.settings,
+            hasCustomFrame: true,
+            customFrameKind: kind,
+          },
         },
-      },
-      `Custom frame "${file.name}" berhasil diterapkan ke TV Wall.`
-    );
+        `Custom frame "${file.name}" berhasil diterapkan ke TV Wall.`
+      );
+    } catch {
+      notify(false, "Gagal menyimpan file custom frame ke penyimpanan browser.");
+    }
   };
 
   const handleRemoveFrame = async () => {
-    await deleteBinaryFile(CUSTOM_FRAME_ID);
+    try {
+      await deleteBinaryFile(CUSTOM_FRAME_ID);
+    } catch {
+      // Ignore cleanup error
+    }
     setFrameRevision((r) => r + 1);
     const latest = stateRef.current;
     await commitAndNotify(
@@ -207,15 +257,16 @@ export default function AdminContentPage() {
     setPreviewId(id);
     setTransitionKey((k) => k + 1);
     await commitAndNotify(
-      { ...state, activeId: id },
+      { ...stateRef.current, activeId: id },
       "Konten aktif diperbarui & langsung tayang di layar TV Wall."
     );
   };
 
   const handleAddItems = async (added: WallItem[]) => {
+    const latest = stateRef.current;
     const next: WallState = {
-      ...state,
-      items: [...added, ...state.items],
+      ...latest,
+      items: [...added, ...latest.items],
       activeId: added[0].id,
     };
     setPreviewId(added[0].id);
@@ -227,31 +278,43 @@ export default function AdminContentPage() {
   };
 
   const handleUpdateItem = (id: string, patch: Partial<WallItem>) => {
-    setState((prev) => ({
-      ...prev,
-      items: prev.items.map((it) => (it.id === id ? { ...it, ...patch } : it)),
-    }));
+    const latest = stateRef.current;
+    const next: WallState = {
+      ...latest,
+      items: latest.items.map((it) => (it.id === id ? { ...it, ...patch } : it)),
+    };
+    stateRef.current = next;
+    setState(next);
+  };
+
+  const handleCommitItemEdits = async () => {
+    await commitAndNotify(
+      stateRef.current,
+      "Perubahan item daftar tayang tersimpan."
+    );
   };
 
   const handleMoveItem = async (idx: number, dir: -1 | 1) => {
+    const latest = stateRef.current;
     const targetIdx = idx + dir;
-    if (targetIdx < 0 || targetIdx >= state.items.length) return;
-    const copy = [...state.items];
+    if (targetIdx < 0 || targetIdx >= latest.items.length) return;
+    const copy = [...latest.items];
     const [moved] = copy.splice(idx, 1);
     copy.splice(targetIdx, 0, moved);
     await commitAndNotify(
-      { ...state, items: copy },
+      { ...latest, items: copy },
       "Urutan daftar tayang berhasil diperbarui."
     );
   };
 
   const handleToggleItem = async (item: WallItem) => {
+    const latest = stateRef.current;
     const nextEnabled = item.enabled === false;
-    const nextItems = state.items.map((it) =>
+    const nextItems = latest.items.map((it) =>
       it.id === item.id ? { ...it, enabled: nextEnabled } : it
     );
     await commitAndNotify(
-      { ...state, items: nextItems },
+      { ...latest, items: nextItems },
       nextEnabled
         ? `Konten "${item.name}" diaktifkan di TV Wall.`
         : `Konten "${item.name}" disembunyikan dari rotasi TV Wall.`
@@ -260,16 +323,21 @@ export default function AdminContentPage() {
 
   const handleDeleteItem = async (item: WallItem) => {
     if (!item.builtinPath && item.kind !== "url") {
-      await deleteBinaryFile(item.id);
+      try {
+        await deleteBinaryFile(item.id);
+      } catch {
+        // Ignore binary cleanup error
+      }
     }
-    const nextItems = state.items.filter((it) => it.id !== item.id);
+    const latest = stateRef.current;
+    const nextItems = latest.items.filter((it) => it.id !== item.id);
     const nextActive =
-      state.activeId === item.id ? (nextItems[0]?.id ?? "") : state.activeId;
+      latest.activeId === item.id ? (nextItems[0]?.id ?? "") : latest.activeId;
     if (previewId === item.id) {
       setPreviewId(nextActive);
     }
     await commitAndNotify(
-      { ...state, items: nextItems, activeId: nextActive },
+      { ...latest, items: nextItems, activeId: nextActive },
       `Konten "${item.name}" dihapus dari daftar.`
     );
   };
@@ -288,11 +356,16 @@ export default function AdminContentPage() {
   };
 
   const handleResetAll = async () => {
-    await deleteBinaryFile(CUSTOM_LOGO_ID);
-    await deleteBinaryFile(CUSTOM_FRAME_ID);
+    try {
+      await deleteBinaryFile(CUSTOM_LOGO_ID);
+      await deleteBinaryFile(CUSTOM_FRAME_ID);
+    } catch {
+      // Ignore cleanup error
+    }
     setLogoRevision((r) => r + 1);
     setFrameRevision((r) => r + 1);
     setNewPin(DEFAULT_SETTINGS.adminPin);
+    setPinConfigError(null);
     setPreviewId(STARTER_ITEMS[0].id);
     await commitAndNotify(
       {
@@ -444,20 +517,32 @@ export default function AdminContentPage() {
               {state.settings.panelSubheading}
             </p>
           </div>
-          {saveMessage && (
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-accent)] bg-[var(--color-accent-wash)] px-4 py-2 text-xs font-semibold text-[var(--color-accent)]">
-              <Check className="h-4 w-4 shrink-0" />
-              <span>{saveMessage}</span>
+          {saveNotice && (
+            <div
+              role="status"
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold ${
+                saveNotice.ok
+                  ? "border-[var(--color-accent)] bg-[var(--color-accent-wash)] text-[var(--color-accent)]"
+                  : "border-[var(--color-danger)] bg-[var(--color-paper-2)] text-[var(--color-danger)]"
+              }`}
+            >
+              {saveNotice.ok ? (
+                <Check className="h-4 w-4 shrink-0" />
+              ) : (
+                <AlertCircle className="h-4 w-4 shrink-0" />
+              )}
+              <span>{saveNotice.text}</span>
             </div>
           )}
         </div>
 
-        <form
-          onSubmit={(e) => void handleSaveIdentityAndCopy(e)}
-          className="grid grid-cols-1 gap-6 lg:grid-cols-12"
-        >
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: Identitas, Logo, Tampilan Bingkai, Teks Web */}
-          <div className="flex flex-col gap-6 lg:col-span-5">
+          <form
+            noValidate
+            onSubmit={(e) => void handleSaveIdentityAndCopy(e)}
+            className="flex flex-col gap-6 lg:col-span-5"
+          >
             <section className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5">
               <h2 className="text-base font-bold text-[var(--color-ink)]">
                 Identitas Header & Bingkai TV Wall
@@ -717,12 +802,38 @@ export default function AdminContentPage() {
                   <input
                     type="password"
                     value={newPin}
-                    onChange={(e) => setNewPin(e.target.value)}
+                    onChange={(e) => {
+                      setNewPin(e.target.value);
+                      if (pinConfigError) setPinConfigError(null);
+                    }}
                     placeholder="Minimal 4 karakter"
                     className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 text-sm text-[var(--color-ink)]"
                   />
+                  {pinConfigError && (
+                    <p className="mt-1 text-xs font-medium text-[var(--color-danger)]">
+                      {pinConfigError}
+                    </p>
+                  )}
                 </div>
               </div>
+
+              {saveNotice && (
+                <div
+                  role="status"
+                  className={`mt-4 flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold ${
+                    saveNotice.ok
+                      ? "border-[var(--color-accent)] bg-[var(--color-accent-wash)] text-[var(--color-accent)]"
+                      : "border-[var(--color-danger)] bg-[var(--color-paper)] text-[var(--color-danger)]"
+                  }`}
+                >
+                  {saveNotice.ok ? (
+                    <Check className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                  )}
+                  <span>{saveNotice.text}</span>
+                </div>
+              )}
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <button
@@ -735,14 +846,15 @@ export default function AdminContentPage() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-ink)] transition-transform active:scale-[0.97]"
+                  disabled={isSaving}
+                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-ink)] transition-transform active:scale-[0.97] disabled:opacity-60"
                 >
                   <Save className="h-4 w-4" />
-                  Simpan Perubahan
+                  {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
                 </button>
               </div>
             </section>
-          </div>
+          </form>
 
           {/* Right Column: Live 16:9 Preview + Mode Slide Show / Still / Transisi + Editor Playlist */}
           <div className="flex flex-col gap-6 lg:col-span-7">
@@ -767,6 +879,7 @@ export default function AdminContentPage() {
               onPushToWall={(id) => void handlePushToWall(id)}
               onAddItems={(added) => void handleAddItems(added)}
               onUpdateItem={handleUpdateItem}
+              onCommitItemEdits={() => void handleCommitItemEdits()}
               onMoveItem={(idx, dir) => void handleMoveItem(idx, dir)}
               onToggleItem={(item) => void handleToggleItem(item)}
               onDeleteItem={(item) => void handleDeleteItem(item)}
@@ -775,8 +888,26 @@ export default function AdminContentPage() {
               }
             />
           </div>
-        </form>
+        </div>
       </main>
+
+      {saveNotice && (
+        <div
+          role="status"
+          className={`fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold shadow-lg ${
+            saveNotice.ok
+              ? "border-[var(--color-accent)] bg-[var(--color-accent-wash)] text-[var(--color-accent)]"
+              : "border-[var(--color-danger)] bg-[var(--color-paper)] text-[var(--color-danger)]"
+          }`}
+        >
+          {saveNotice.ok ? (
+            <Check className="h-4 w-4 shrink-0" />
+          ) : (
+            <AlertCircle className="h-4 w-4 shrink-0" />
+          )}
+          <span>{saveNotice.text}</span>
+        </div>
+      )}
 
       <footer className="border-t border-[var(--color-rule)] py-5">
         <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-8">

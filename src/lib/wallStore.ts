@@ -156,17 +156,30 @@ export async function loadWallState(): Promise<WallState> {
   return getLocalMirrorState();
 }
 
-export async function persistAndBroadcastState(state: WallState): Promise<void> {
+export interface PersistResult {
+  ok: boolean;
+  error?: string;
+}
+
+export async function persistAndBroadcastState(
+  state: WallState
+): Promise<PersistResult> {
   const nextState: WallState = {
     ...state,
     updatedAt: Date.now(),
   };
 
+  let localOk = false;
+  let idbOk = false;
+  let lastError: string | undefined;
+
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(LOCAL_MIRROR_KEY, JSON.stringify(nextState));
-    } catch {
-      // Ignore quota issue
+      localOk = true;
+    } catch (err) {
+      lastError =
+        err instanceof Error ? err.message : "Gagal menulis ke localStorage.";
     }
   }
 
@@ -184,15 +197,32 @@ export async function persistAndBroadcastState(state: WallState): Promise<void> 
         reject(tx.error);
       };
     });
-  } catch {
-    // Ignore IDB write error
+    idbOk = true;
+  } catch (err) {
+    lastError =
+      err instanceof Error ? err.message : "Gagal menulis ke IndexedDB.";
+  }
+
+  if (!localOk && !idbOk) {
+    return {
+      ok: false,
+      error:
+        lastError ||
+        "Penyimpanan browser diblokir atau penuh. Perubahan gagal disimpan.",
+    };
   }
 
   if (typeof BroadcastChannel !== "undefined") {
-    const ch = new BroadcastChannel(CHANNEL_NAME);
-    ch.postMessage({ type: "STATE_UPDATED", updatedAt: nextState.updatedAt });
-    ch.close();
+    try {
+      const ch = new BroadcastChannel(CHANNEL_NAME);
+      ch.postMessage({ type: "STATE_UPDATED", updatedAt: nextState.updatedAt });
+      ch.close();
+    } catch {
+      // Ignore BroadcastChannel restriction in isolated contexts
+    }
   }
+
+  return { ok: true };
 }
 
 export function subscribeWallUpdates(onUpdate: () => void): () => void {
