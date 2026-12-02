@@ -17,3 +17,4 @@
 | `restore-verified-v12` | `242d3e0` | 2026-12-02 | Hardening kompatibilitas Smart TV LG webOS (`postcss-tv-compat.cjs`, `lightningcss` target Chrome 68, fallback `100vh`/absolut stage, & `browserslist`) | `git reset --hard 242d3e0` |
 | `restore-verified-v13` | `f532460` | 2026-12-02 | Tambah pengaturan besar/kecil tampilan di layar (`displayScalePct` `70%–125%` + preset `85%/95%/100%/115%`) di `/admin` & `WallFrameShell` | `git reset --hard f532460` |
 | `restore-verified-v14` | `f62bf7e` | 2026-12-02 | Upgrade ke Next.js Hybrid + Upstash Redis & Vercel Blob (`/api/wall-state/`, `/api/admin-auth/`, `/api/blob-token/`) untuk sinkronisasi lintas perangkat Laptop/HP -> Smart TV LG | `git reset --hard f62bf7e` |
+| `restore-verified-v15` | `20bb473` | 2026-12-02 | Provision & hubungkan Vercel Blob store `diskominfo-tvwall-blob` (`sin1`) + state JSON cloud sync otomatis di Vercel | `git reset --hard 20bb473` |
